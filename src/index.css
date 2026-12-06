@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+:root {
+  --sky-bg: #FAF7F2;
+  --sky-card: #FFFDF9;
+  --sky-accent-cream: #F3ECE1;
+  --sky-border: #E5D9C5;
+  --sky-ink: #3D2314;
+  --sky-muted: #6B4F3B;
+  --sky-forest: #2E5A3E;
+}
+
+body {
+  background-color: var(--sky-bg);
+  color: var(--sky-ink);
+}
