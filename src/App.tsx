@@ -4,7 +4,7 @@ import {
   Compass,
   ExternalLink,
   Megaphone,
-  ShieldCheck,
+  MessageCircle,
   Sparkles,
 } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
@@ -21,38 +21,40 @@ interface EcosystemVenture {
 const ECOSYSTEM_VENTURES: EcosystemVenture[] = [
   {
     id: 'events',
-    name: 'Hornbill Events OS',
-    tagline: 'Live celebration portals for weddings, birthdays, anniversaries, and community gatherings.',
+    name: 'Dominion Events',
+    tagline:
+      'Complete celebration & event planning portals for weddings, picnics, church, NGO, and community gatherings across Nagaland.',
     url: 'https://events.hornbillaistudio.in',
-    badge: 'EDEN Venture',
+    badge: 'Celebrations & Portals',
   },
   {
     id: 'catering',
     name: 'Tribal Harvest Catering',
     tagline: 'Authentic Nagaland culinary curation and seasonal feast bookings.',
     url: 'https://catering.hornbillaistudio.in',
-    badge: 'EDEN Venture',
+    badge: 'Culinary & Feasts',
   },
   {
     id: 'firstpick',
     name: 'First Pick Cooperative',
     tagline: 'Fresh local produce and neighborhood essentials direct from growers.',
     url: 'https://firstpick.hornbillaistudio.in',
-    badge: 'EDEN Venture',
+    badge: 'Fresh Produce',
   },
   {
     id: 'tc',
-    name: 'T&C Hornbill',
+    name: 'Thrift & Credit',
     tagline: 'Trusted community member portal and cooperative services.',
     url: 'https://tc.hornbillaistudio.in',
-    badge: 'EDEN Venture',
+    badge: 'Cooperative Portal',
   },
   {
     id: 'feavi',
     name: 'Feavi Creations',
-    tagline: 'Creative studio showcase, handcrafted goods, and digital storytelling.',
+    tagline:
+      'Theme-based creations and custom cakes crafted for birthdays, weddings, and festive celebrations.',
     url: 'https://feavicreations.ai.studio',
-    badge: 'EDEN Venture',
+    badge: 'Cakes & Creations',
   },
   {
     id: 'map',
@@ -95,7 +97,7 @@ export function App() {
             href="https://hornbillaistudio.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] sm:min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#B8965A]/60 hover:bg-[#FFFDF9] font-bold text-[#3D2314] transition"
+            className="min-h-[48px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#FAF7F2] border border-[#B8965A]/60 hover:bg-[#FFFDF9] font-bold text-[#3D2314] transition"
           >
             <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#B8965A]" />
@@ -115,13 +117,13 @@ export function App() {
               DOMINION SKY
             </h1>
             <p className="text-sm sm:text-base text-[#3D2314]/80 leading-relaxed">
-              Broadcast, Campaigns &amp; Ecosystem Growth Hub — presenting Founder-approved
-              announcements and direct gateways to every public DOMINION venture.
+              Broadcast, Campaigns &amp; Ecosystem Growth Hub — curated seasonal campaigns,
+              community announcements, and direct gateways to every public DOMINION venture.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF7F2] border border-[#B8965A]/60 text-xs font-semibold text-[#2E6F40]">
-            <ShieldCheck className="w-4 h-4 shrink-0" />
-            <span>LAB-DEC-0002 · Fail-Closed Safety Gate Active</span>
+            <Megaphone className="w-4 h-4 shrink-0" />
+            <span>Official DOMINION Broadcasts</span>
           </div>
         </div>
       </header>
@@ -129,7 +131,7 @@ export function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-12">
         {/* Official Broadcasts & Campaigns */}
         <section aria-labelledby="broadcasts-heading" className="space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex items-center gap-2">
               <Megaphone className="w-5 h-5 text-[#2E6F40]" />
               <h2 id="broadcasts-heading" className="text-xl sm:text-2xl font-bold text-[#3D2314]">
@@ -137,7 +139,10 @@ export function App() {
               </h2>
             </div>
 
-            <div aria-label="Broadcast Category Filter" className="flex flex-wrap gap-2">
+            <div
+              aria-label="Broadcast Category Filter"
+              className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2"
+            >
               {CATEGORIES.map((category) => {
                 const active = selectedCategory === category;
                 return (
@@ -145,7 +150,7 @@ export function App() {
                     key={category}
                     type="button"
                     onClick={() => setSelectedCategory(category)}
-                    className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
+                    className={`min-h-[48px] px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition cursor-pointer ${
                       active
                         ? 'bg-[#2E6F40] text-white border-[#2E6F40]'
                         : 'bg-[#FFFDF9] text-[#3D2314] border-[#B8965A]/50 hover:bg-[#F3ECE1]'
@@ -159,39 +164,53 @@ export function App() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {visibleBroadcasts.map((item) => (
-              <article
-                key={item.id}
-                className="rounded-2xl bg-[#FFFDF9] border border-[#B8965A]/45 p-5 flex flex-col justify-between gap-4 shadow-xs"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3ECE1] border border-[#B8965A]/40 font-bold text-[#3D2314]">
-                      <span>{item.division}</span>
-                      <span>·</span>
-                      <span className="text-[#2E6F40]">{item.category}</span>
-                    </span>
-                    <span className="font-mono text-[11px] text-[#3D2314]/70">
-                      {item.decisionId} · {item.publishedAt}
-                    </span>
+            {visibleBroadcasts.map((item) => {
+              const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
+                `${item.title} — ${item.ctaUrl}`
+              )}`;
+              return (
+                <article
+                  key={item.id}
+                  className="rounded-2xl bg-[#FFFDF9] border border-[#B8965A]/45 p-5 flex flex-col justify-between gap-4 shadow-xs"
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#F3ECE1] border border-[#B8965A]/40 font-bold text-[#3D2314]">
+                        <span>{item.division}</span>
+                        <span>·</span>
+                        <span className="text-[#2E6F40]">{item.category}</span>
+                      </span>
+                      <span className="text-xs font-medium text-[#3D2314]/70">
+                        {item.publishedAt}
+                      </span>
+                    </div>
+                    <h3 className="text-lg font-bold text-[#3D2314]">{item.title}</h3>
+                    <p className="text-sm text-[#3D2314]/80 leading-relaxed">{item.summary}</p>
                   </div>
-                  <h3 className="text-lg font-bold text-[#3D2314]">{item.title}</h3>
-                  <p className="text-sm text-[#3D2314]/80 leading-relaxed">{item.summary}</p>
-                </div>
 
-                <div>
-                  <a
-                    href={item.ctaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3D2314] hover:bg-[#2A170D] text-[#FAF7F2] text-xs font-bold tracking-wide transition"
-                  >
-                    <span>{item.ctaLabel}</span>
-                    <ExternalLink className="w-3.5 h-3.5 text-[#B8965A]" />
-                  </a>
-                </div>
-              </article>
-            ))}
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <a
+                      href={item.ctaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#3D2314] hover:bg-[#2A170D] text-[#FAF7F2] text-xs font-bold tracking-wide transition"
+                    >
+                      <span>{item.ctaLabel}</span>
+                      <ExternalLink className="w-3.5 h-3.5 text-[#B8965A]" />
+                    </a>
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#F3ECE1] border border-[#2E6F40]/45 text-[#2E6F40] text-xs font-bold tracking-wide transition"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" />
+                      <span>Share on WhatsApp</span>
+                    </a>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -205,7 +224,7 @@ export function App() {
               </h2>
             </div>
             <p className="text-sm text-[#3D2314]/80">
-              Explore all 5 public EDEN ventures and the 3D Nagaland discovery map.
+              Explore all DOMINION public ventures and the 3D Nagaland discovery map.
             </p>
           </div>
 
@@ -229,7 +248,7 @@ export function App() {
                   href={venture.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#FFFDF9] border border-[#B8965A]/70 text-xs font-bold text-[#3D2314] transition"
+                  className="min-h-[48px] inline-flex items-center justify-between px-4 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-[#FFFDF9] border border-[#B8965A]/70 text-xs font-bold text-[#3D2314] transition"
                 >
                   <span>Visit {venture.name}</span>
                   <ArrowUpRight className="w-4 h-4 text-[#B8965A]" />
@@ -244,14 +263,14 @@ export function App() {
       <footer className="bg-[#FFFDF9] border-t border-[#B8965A]/30 mt-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#3D2314]/80">
           <div>
-            <strong>DOMINION SKY</strong> (`sky.hornbillaistudio.in`) — Static Public Hub · Zero
-            Customer PII · Governed by <span className="font-mono">LAB-DEC-0002</span>
+            <strong>DOMINION SKY</strong> (`sky.hornbillaistudio.in`) — Official Broadcast &amp;
+            Ecosystem Growth Hub
           </div>
           <a
             href="https://hornbillaistudio.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3ECE1] hover:bg-[#FAF7F2] border border-[#B8965A]/60 font-bold text-[#3D2314] transition"
+            className="min-h-[48px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3ECE1] hover:bg-[#FAF7F2] border border-[#B8965A]/60 font-bold text-[#3D2314] transition"
           >
             <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
             <ArrowUpRight className="w-3.5 h-3.5 text-[#B8965A]" />
