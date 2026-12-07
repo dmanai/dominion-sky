@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sky-launch-001",
+    "title": "DOMINION SKY Phase 1 Hub Live",
+    "summary": "Official Broadcast, Campaigns & Ecosystem Growth Hub for the DOMINION ecosystem, operating strictly under LAB-DEC-0002 with fail-closed pre-deploy verification.",
+    "division": "SKY",
+    "category": "Broadcast",
+    "publishedAt": "2026-12-07",
+    "ctaLabel": "Visit Parent Gateway",
+    "ctaUrl": "https://hornbillaistudio.in",
+    "founderApproved": true,
+    "decisionId": "LAB-DEC-0002"
+  },
+  {
+    "id": "sky-events-002",
+    "title": "Hornbill Events OS — Live Celebration Portals",
+    "summary": "Public celebration workspaces for weddings, birthdays, anniversaries, and community gatherings with clean guest access and host-controlled sharing.",
+    "division": "Events",
+    "category": "Ecosystem",
+    "publishedAt": "2026-12-07",
+    "ctaLabel": "Open Events OS",
+    "ctaUrl": "https://events.hornbillaistudio.in",
+    "founderApproved": true,
+    "decisionId": "LAB-DEC-0002-EVENTS"
+  },
+  {
+    "id": "sky-catering-003",
+    "title": "Tribal Harvest Catering — Seasonal Feast Bookings",
+    "summary": "Authentic Nagaland culinary experiences and curated group catering menus crafted for community celebrations and private gatherings.",
+    "division": "Catering",
+    "category": "Campaign",
+    "publishedAt": "2026-12-07",
+    "ctaLabel": "Explore Catering",
+    "ctaUrl": "https://catering.hornbillaistudio.in",
+    "founderApproved": true,
+    "decisionId": "LAB-DEC-0002-CATERING"
+  },
+  {
+    "id": "sky-firstpick-004",
+    "title": "First Pick — Neighborhood Fresh Cooperative",
+    "summary": "Direct-to-household local produce and essentials storefront connecting Nagaland growers and neighborhood kitchens.",
+    "division": "First Pick",
+    "category": "Ecosystem",
+    "publishedAt": "2026-12-07",
+    "ctaLabel": "Visit First Pick",
+    "ctaUrl": "https://firstpick.hornbillaistudio.in",
+    "founderApproved": true,
+    "decisionId": "LAB-DEC-0002-FIRSTPICK"
+  }
+]

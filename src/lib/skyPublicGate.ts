@@ -1,46 +1,61 @@
-export interface SkyPublicShowcaseItem {
+export interface SkyBroadcastItem {
   id: string;
   title: string;
-  description: string;
-  imageUrl: string;
-  category: 'Tourism & Heritage' | 'Food & Cooperative' | 'Digital Platforms' | 'Community';
-  publicLocation: string;
-  publicUrl?: string;
+  summary: string;
+  division: string;
+  category: 'Broadcast' | 'Campaign' | 'Ecosystem';
+  publishedAt: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  founderApproved: boolean;
+  decisionId: string;
 }
 
-const ALLOWED_KEYS: ReadonlyArray<keyof SkyPublicShowcaseItem> = [
+const ALLOWED_KEYS: ReadonlyArray<keyof SkyBroadcastItem> = [
   'id',
   'title',
-  'description',
-  'imageUrl',
+  'summary',
+  'division',
   'category',
-  'publicLocation',
-  'publicUrl',
+  'publishedAt',
+  'ctaLabel',
+  'ctaUrl',
+  'founderApproved',
+  'decisionId',
 ];
 
 /**
- * Topic #2 Sky Safety Gate:
- * Strips every field not explicitly on the public allowlist so private LAB or Eden
- * records (phones, PINs, internal notes, financial ledgers) can never reach Sky.
+ * LAB-DEC-0002 Sky Safety Gate:
+ * Strips every field not explicitly on the public allowlist and enforces
+ * founderApproved === true + non-empty decisionId before rendering on Sky.
  */
-export function sanitizeForSky(rawItems: Record<string, unknown>[]): SkyPublicShowcaseItem[] {
+export function sanitizeBroadcasts(rawItems: Record<string, unknown>[]): SkyBroadcastItem[] {
   return rawItems
-    .filter((item) => Boolean(item && item.id && item.title))
+    .filter(
+      (item) =>
+        Boolean(item && item.id && item.title) &&
+        item.founderApproved === true &&
+        typeof item.decisionId === 'string' &&
+        item.decisionId.trim().length > 0
+    )
     .map((item) => {
-      const clean: Partial<SkyPublicShowcaseItem> = {};
+      const clean: Record<string, unknown> = {};
       for (const key of ALLOWED_KEYS) {
         if (item[key] !== undefined && item[key] !== null) {
-          (clean as Record<string, unknown>)[key] = String(item[key]).trim();
+          clean[key] = typeof item[key] === 'boolean' ? item[key] : String(item[key]).trim();
         }
       }
       return {
-        id: clean.id || '',
-        title: clean.title || '',
-        description: clean.description || '',
-        imageUrl: clean.imageUrl || '',
-        category: (clean.category as SkyPublicShowcaseItem['category']) || 'Digital Platforms',
-        publicLocation: clean.publicLocation || 'Nagaland',
-        ...(clean.publicUrl ? { publicUrl: clean.publicUrl } : {}),
+        id: String(clean.id || ''),
+        title: String(clean.title || ''),
+        summary: String(clean.summary || ''),
+        division: String(clean.division || 'SKY'),
+        category: (clean.category as SkyBroadcastItem['category']) || 'Broadcast',
+        publishedAt: String(clean.publishedAt || ''),
+        ctaLabel: String(clean.ctaLabel || 'Learn More'),
+        ctaUrl: String(clean.ctaUrl || 'https://hornbillaistudio.in'),
+        founderApproved: true,
+        decisionId: String(clean.decisionId || ''),
       };
     });
 }
