@@ -1,0 +1,56 @@
+[
+  {
+    "id": "yt-hornbill-highlight-1",
+    "platform": "youtube",
+    "title": "Hornbill Festival 2026 — Naga Heritage & Feast Highlights",
+    "subtitle": "Watch local creators explore winter feasts, artisan stalls, and live festival stages across Kohima.",
+    "url": "https://www.youtube.com/watch?v=PLACEHOLDER_VIDEO_1",
+    "badge": "Featured Shoutout",
+    "active": true
+  },
+  {
+    "id": "yt-creator-spotlight-2",
+    "platform": "youtube",
+    "title": "Dimapur Winter Kitchen Run — Local Food & Craft Tour",
+    "subtitle": "Community spotlight on neighborhood momo, smoked pork, and homegrown winter produce.",
+    "url": "https://www.youtube.com/watch?v=PLACEHOLDER_VIDEO_2",
+    "badge": "Watch Now",
+    "active": true
+  },
+  {
+    "id": "ig-feavi-cakes-reel-1",
+    "platform": "instagram",
+    "title": "@feavi.creations.placeholder — December Cake Studio",
+    "subtitle": "Behind-the-scenes custom Christmas cakes, festive tiers, and curated gift hampers.",
+    "url": "https://www.instagram.com/reel/PLACEHOLDER_REEL_1/",
+    "badge": "Featured Shoutout",
+    "active": true
+  },
+  {
+    "id": "ig-nagaland-local-2",
+    "platform": "instagram",
+    "title": "@kohima.makers.placeholder — Winter Pop-Up Reel",
+    "subtitle": "Partner showcase highlighting Nagaland bakers, weavers, and December event hosts.",
+    "url": "https://www.instagram.com/reel/PLACEHOLDER_REEL_2/",
+    "badge": "Partner",
+    "active": true
+  },
+  {
+    "id": "fb-community-page-1",
+    "platform": "facebook",
+    "title": "DOMINION Nagaland Community Updates",
+    "subtitle": "Follow seasonal event announcements, fellowship feast dates, and local partner spotlights.",
+    "url": "https://www.facebook.com/PLACEHOLDER_PAGE_URL",
+    "badge": "Community",
+    "active": true
+  },
+  {
+    "id": "wa-channel-alerts-1",
+    "platform": "whatsapp",
+    "title": "DOMINION SKY — Official WhatsApp Channel",
+    "subtitle": "Get instant alerts for seasonal campaigns, fresh produce drops, and community portals.",
+    "url": "https://whatsapp.com/channel/PLACEHOLDER_CHANNEL_ID",
+    "badge": "Official Channel",
+    "active": true
+  }
+]
