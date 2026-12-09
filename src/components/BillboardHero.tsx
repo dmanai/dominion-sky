@@ -275,7 +275,9 @@ export function BillboardHero({
                 </a>
                 <a
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `${currentSlide.title} — ${currentSlide.ctaUrl}`
+                    `*${currentSlide.heroHeadline || currentSlide.title}*\n${
+                      currentSlide.heroHighlight || currentSlide.summary
+                    }\n\n${currentSlide.ctaUrl}`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

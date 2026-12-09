@@ -274,7 +274,7 @@ export function App() {
             {visibleBroadcasts.map((item) => {
               const theme = getVentureTheme(item.division);
               const whatsappHref = `https://wa.me/?text=${encodeURIComponent(
-                `${item.title} — ${item.ctaUrl}`
+                `*${item.title}*\n${item.summary}\n\n${item.ctaUrl}`
               )}`;
               return (
                 <div key={item.id} className="sky-card-perspective">
@@ -392,7 +392,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(
-                'Check out DOMINION SKY — Nagaland seasonal campaigns, events, catering & local ventures: https://sky.hornbillaistudio.in'
+                '*DOMINION SKY — Nagaland Digital Billboard* ✨\nWinter weddings, Naga feast catering, custom cakes, local BBQ produce & the Hornbill 3D Map — all in one place.\n\nExplore here: https://sky.hornbillaistudio.in'
               )}`}
               target="_blank"
               rel="noopener noreferrer"
