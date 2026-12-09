@@ -2,6 +2,8 @@ export interface SkyBroadcastItem {
   id: string;
   title: string;
   summary: string;
+  heroHeadline?: string;
+  heroHighlight?: string;
   division: string;
   category: 'Broadcast' | 'Campaign' | 'Ecosystem';
   publishedAt: string;
@@ -15,6 +17,8 @@ const ALLOWED_KEYS: ReadonlyArray<keyof SkyBroadcastItem> = [
   'id',
   'title',
   'summary',
+  'heroHeadline',
+  'heroHighlight',
   'division',
   'category',
   'publishedAt',
@@ -49,6 +53,8 @@ export function sanitizeBroadcasts(rawItems: Record<string, unknown>[]): SkyBroa
         id: String(clean.id || ''),
         title: String(clean.title || ''),
         summary: String(clean.summary || ''),
+        heroHeadline: clean.heroHeadline ? String(clean.heroHeadline) : undefined,
+        heroHighlight: clean.heroHighlight ? String(clean.heroHighlight) : undefined,
         division: String(clean.division || 'SKY'),
         category: (clean.category as SkyBroadcastItem['category']) || 'Broadcast',
         publishedAt: String(clean.publishedAt || ''),

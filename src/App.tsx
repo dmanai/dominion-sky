@@ -66,44 +66,42 @@ const ECOSYSTEM_VENTURES: EcosystemVenture[] = [
   {
     id: 'events',
     name: 'Dominion Events',
-    tagline:
-      'Complete celebration & event planning portals for weddings, picnics, church, NGO, and community gatherings across Nagaland.',
+    tagline: 'Wedding, church & community event portals.',
     url: 'https://events.hornbillaistudio.in',
     badge: 'Celebrations & Portals',
   },
   {
     id: 'catering',
     name: 'Tribal Harvest Catering',
-    tagline: 'Authentic Nagaland culinary curation and seasonal feast bookings.',
+    tagline: 'Naga feast catering for weddings & fellowships.',
     url: 'https://catering.hornbillaistudio.in',
     badge: 'Culinary & Feasts',
   },
   {
     id: 'firstpick',
     name: 'First Pick Cooperative',
-    tagline: 'Fresh local produce and neighborhood essentials direct from growers.',
+    tagline: 'Fresh local produce & neighborhood kitchen runs.',
     url: 'https://firstpick.hornbillaistudio.in',
     badge: 'Fresh Produce',
   },
   {
     id: 'tc',
     name: 'Thrift & Credit',
-    tagline: 'Trusted community member portal and cooperative services.',
+    tagline: 'Trusted community member & cooperative portal.',
     url: 'https://tc.hornbillaistudio.in',
     badge: 'Cooperative Portal',
   },
   {
     id: 'feavi',
     name: 'Feavi Creations',
-    tagline:
-      'Theme-based creations and custom cakes crafted for birthdays, weddings, and festive celebrations.',
+    tagline: 'Custom cakes & theme creations.',
     url: 'https://feavicreations.ai.studio',
     badge: 'Cakes & Creations',
   },
   {
     id: 'map',
     name: 'Hornbill AI 3D Map',
-    tagline: 'Interactive 3D Nagaland travel, heritage, and festival discovery map.',
+    tagline: 'Interactive 3D Nagaland travel & festival map.',
     url: 'https://map.hornbillaistudio.in',
     badge: 'Ecosystem Map',
   },
@@ -175,7 +173,7 @@ export function App() {
                 <span className="text-[#E7C98F] font-bold uppercase tracking-wider">
                   {item.division}
                 </span>
-                <span>{item.title}</span>
+                <span>{item.heroHeadline || item.title}</span>
                 <span className="text-[#B8965A]">✦</span>
               </a>
             );
@@ -347,7 +345,7 @@ export function App() {
                   <div className="sky-card-3d h-full overflow-hidden rounded-2xl bg-[#FFFDF9] border border-[#B8965A]/45 flex flex-col justify-between shadow-xs">
                     {/* Color-Coded Billboard Header Band */}
                     <div
-                      className="px-4 py-2.5 text-white flex items-center justify-between text-[11px] font-bold uppercase tracking-wider"
+                      className="px-4 py-2.5 text-white flex items-center justify-between text-xs font-bold uppercase tracking-wider"
                       style={{ backgroundColor: theme.accentHex }}
                     >
                       <span>{venture.badge}</span>

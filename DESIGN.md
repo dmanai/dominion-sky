@@ -3,11 +3,14 @@ name: DOMINION SKY
 description: Public Broadcast, Campaigns & Ecosystem Growth Hub for DOMINION and Hornbill AI Studio in Nagaland.
 colors:
   forest-canopy: "#2E6F40"
+  forest-canopy-deep: "#1B4728"
   brass-gold: "#B8965A"
+  brass-gold-deep: "#7A5C29"
   soft-gold: "#E7C98F"
   terracotta-feast: "#B84A27"
   berry-rose: "#9D174D"
   deep-teal: "#0F766E"
+  deep-teal-dark: "#115E59"
   sky-cerulean: "#0284C7"
   warm-cream: "#FAF7F2"
   ivory-paper: "#FFFDF9"

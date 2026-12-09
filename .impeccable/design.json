@@ -10,11 +10,23 @@
         "canonical": "#2E6F40",
         "tonalRamp": ["#0E2414", "#173A21", "#20512E", "#2E6F40", "#438B57", "#69AB7B", "#A2CEAE", "#E1F1E6"]
       },
+      "forest-canopy-deep": {
+        "role": "primary",
+        "displayName": "Forest Canopy Deep",
+        "canonical": "#1B4728",
+        "tonalRamp": ["#0A1B0F", "#122F1B", "#1B4728", "#276239", "#3B7E4F", "#60A073", "#98C6A5", "#DCF0E2"]
+      },
       "brass-gold": {
         "role": "secondary",
         "displayName": "Brass Gold",
         "canonical": "#B8965A",
         "tonalRamp": ["#2D2313", "#4A3A20", "#6E5732", "#927545", "#B8965A", "#CEB17E", "#E3CEAA", "#F6EFE2"]
+      },
+      "brass-gold-deep": {
+        "role": "secondary",
+        "displayName": "Brass Gold Deep",
+        "canonical": "#7A5C29",
+        "tonalRamp": ["#241A0B", "#3E2E14", "#5B441E", "#7A5C29", "#9B7B43", "#BC9F6B", "#D8C39C", "#F2E9D8"]
       },
       "soft-gold": {
         "role": "secondary",
@@ -39,6 +51,12 @@
         "displayName": "Deep Teal",
         "canonical": "#0F766E",
         "tonalRamp": ["#062220", "#0A3A36", "#0D544E", "#0F766E", "#1E968C", "#4BB7AE", "#8CD6CF", "#D7F3F0"]
+      },
+      "deep-teal-dark": {
+        "role": "secondary",
+        "displayName": "Deep Teal Dark",
+        "canonical": "#115E59",
+        "tonalRamp": ["#051C1A", "#09312E", "#0D4743", "#115E59", "#1E7D77", "#48A29C", "#88C9C4", "#D5EFED"]
       },
       "sky-cerulean": {
         "role": "secondary",

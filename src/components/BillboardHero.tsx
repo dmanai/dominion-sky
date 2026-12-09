@@ -255,10 +255,10 @@ export function BillboardHero({
                 id="billboard-hero-heading"
                 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-xs"
               >
-                {currentSlide.title}
+                {currentSlide.heroHeadline || currentSlide.title}
               </h2>
               <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                {currentSlide.summary}
+                {currentSlide.heroHighlight || currentSlide.summary}
               </p>
             </div>
 
