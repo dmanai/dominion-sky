@@ -1,3 +1,50 @@
+export type SocialPlatform = 'youtube' | 'instagram' | 'facebook' | 'whatsapp';
+
+export interface SocialShoutoutItem {
+  id: string;
+  platform: SocialPlatform;
+  title: string;
+  subtitle: string;
+  url: string;
+  badge?: string;
+  active: boolean;
+}
+
+const VALID_PLATFORMS: ReadonlySet<SocialPlatform> = new Set([
+  'youtube',
+  'instagram',
+  'facebook',
+  'whatsapp',
+]);
+
+/**
+ * Sanitizes static social shoutout entries:
+ * - Only renders items where active === true
+ * - Enforces valid platform and https:// external URLs
+ */
+export function sanitizeSocialShoutouts(rawItems: Record<string, unknown>[]): SocialShoutoutItem[] {
+  return rawItems
+    .filter((item) => {
+      if (!item || item.active !== true) return false;
+      const platform = String(item.platform || '').toLowerCase() as SocialPlatform;
+      const url = String(item.url || '').trim();
+      return (
+        Boolean(item.id && item.title) &&
+        VALID_PLATFORMS.has(platform) &&
+        url.startsWith('https://')
+      );
+    })
+    .map((item) => ({
+      id: String(item.id).trim(),
+      platform: String(item.platform).toLowerCase() as SocialPlatform,
+      title: String(item.title).trim(),
+      subtitle: String(item.subtitle || '').trim(),
+      url: String(item.url).trim(),
+      badge: item.badge ? String(item.badge).trim() : undefined,
+      active: true,
+    }));
+}
+
 export interface SkyBroadcastItem {
   id: string;
   title: string;

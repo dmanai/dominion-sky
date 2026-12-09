@@ -10,6 +10,7 @@ import {
 import rawBroadcasts from './data/broadcasts.json';
 import { sanitizeBroadcasts, type SkyBroadcastItem } from './lib/skyPublicGate';
 import { BillboardHero, type VentureTheme } from './components/BillboardHero';
+import { SocialShoutouts } from './components/SocialShoutouts';
 
 const VENTURE_THEMES: Record<string, VentureTheme> = {
   'Tribal Harvest Catering': {
@@ -323,6 +324,9 @@ export function App() {
           </div>
         </section>
 
+        {/* Featured Socials & Shoutouts */}
+        <SocialShoutouts />
+
         {/* Color-Coded Ecosystem Growth Cards */}
         <section aria-labelledby="ecosystem-heading" className="space-y-5">
           <div className="space-y-1">
@@ -378,22 +382,35 @@ export function App() {
         </section>
       </main>
 
-      {/* Footer with Parent Gateway Backlink (no backticks around domain) */}
+      {/* Footer with Share SKY & Parent Gateway Backlink (no backticks around domain) */}
       <footer className="bg-[#FFFDF9] border-t border-[#B8965A]/30 mt-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[#3D2314]/80">
           <div>
             <strong>DOMINION SKY</strong> (sky.hornbillaistudio.in) — Official Broadcast &amp;
             Ecosystem Growth Hub
           </div>
-          <a
-            href="https://hornbillaistudio.in"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[48px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3ECE1] hover:bg-[#FAF7F2] border border-[#B8965A]/60 font-bold text-[#3D2314] transition"
-          >
-            <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#B8965A]" />
-          </a>
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(
+                'Check out DOMINION SKY — Nagaland seasonal campaigns, events, catering & local ventures: https://sky.hornbillaistudio.in'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#FAF7F2] hover:bg-[#F3ECE1] border border-[#2E6F40]/45 text-[#2E6F40] font-bold tracking-wide transition"
+            >
+              <MessageCircle className="w-4 h-4" />
+              <span>Share SKY on WhatsApp</span>
+            </a>
+            <a
+              href="https://hornbillaistudio.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[48px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F3ECE1] hover:bg-[#FAF7F2] border border-[#B8965A]/60 font-bold text-[#3D2314] transition"
+            >
+              <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#B8965A]" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
