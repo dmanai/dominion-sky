@@ -1,24 +1,15 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
-  ChevronLeft,
-  ChevronRight,
   Compass,
   ExternalLink,
   Megaphone,
   MessageCircle,
-  Pause,
-  Play,
   Sparkles,
 } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
 import { sanitizeBroadcasts, type SkyBroadcastItem } from './lib/skyPublicGate';
-
-interface VentureTheme {
-  accentHex: string;
-  gradient: string;
-  pillText: string;
-}
+import { BillboardHero, type VentureTheme } from './components/BillboardHero';
 
 const VENTURE_THEMES: Record<string, VentureTheme> = {
   'Tribal Harvest Catering': {
@@ -129,7 +120,6 @@ export function App() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | SkyBroadcastItem['category']>('All');
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
 
   const broadcasts = useMemo(
     () => sanitizeBroadcasts(rawBroadcasts as unknown as Record<string, unknown>[]),
@@ -151,18 +141,6 @@ export function App() {
 
   const currentSlide = broadcasts[activeSlide] || broadcasts[0];
   const currentTheme = currentSlide ? getVentureTheme(currentSlide.division) : DEFAULT_THEME;
-
-  const handleHeroPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ny = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: Number((-ny * 5).toFixed(2)), ry: Number((nx * 6).toFixed(2)) });
-  };
-
-  const handleHeroPointerLeave = () => {
-    setTilt({ rx: 0, ry: 0 });
-  };
 
   const goPrev = () => {
     setActiveSlide((prev) => (prev - 1 + broadcasts.length) % broadcasts.length);
@@ -247,155 +225,17 @@ export function App() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-12">
-        {/* 2. 3D Perspective Digital Billboard Hero Stage */}
-        {currentSlide && (
-          <section aria-labelledby="billboard-hero-heading" className="space-y-4">
-            <div
-              className="sky-billboard-stage"
-              onPointerMove={handleHeroPointerMove}
-              onPointerLeave={handleHeroPointerLeave}
-            >
-              <div
-                className="sky-billboard-panel relative overflow-hidden rounded-3xl border border-white/25 p-6 sm:p-10 text-white"
-                style={{
-                  background: currentTheme.gradient,
-                  transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                }}
-              >
-                {/* Inline SVG Naga-Inspired Geometric Weave Backdrop (< 2 KB) */}
-                <svg
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <defs>
-                    <pattern
-                      id="naga-weave"
-                      width="48"
-                      height="48"
-                      patternUnits="userSpaceOnUse"
-                    >
-                      <path
-                        d="M24 2 L46 24 L24 46 L2 24 Z"
-                        fill="none"
-                        stroke="#FFFFFF"
-                        strokeWidth="1.5"
-                      />
-                      <path
-                        d="M24 10 L38 24 L24 38 L10 24 Z"
-                        fill="none"
-                        stroke="#FAF7F2"
-                        strokeWidth="1"
-                      />
-                      <circle cx="24" cy="24" r="2.2" fill="#FFFFFF" />
-                    </pattern>
-                  </defs>
-                  <rect width="100%" height="100%" fill="url(#naga-weave)" />
-                </svg>
-
-                <div className="relative z-10 flex flex-col gap-6">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 font-bold uppercase tracking-wider">
-                      <span>{currentSlide.division}</span>
-                      <span>·</span>
-                      <span>{currentSlide.category}</span>
-                    </span>
-                    <span className="font-semibold text-white/90">{currentSlide.publishedAt}</span>
-                  </div>
-
-                  <div className="space-y-3 max-w-3xl">
-                    <h2
-                      id="billboard-hero-heading"
-                      className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-xs"
-                    >
-                      {currentSlide.title}
-                    </h2>
-                    <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                      {currentSlide.summary}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <a
-                        href={currentSlide.ctaUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-white text-[#3D2314] text-xs sm:text-sm font-extrabold tracking-wide shadow-md transition"
-                      >
-                        <span>{currentSlide.ctaLabel}</span>
-                        <ExternalLink className="w-4 h-4" />
-                      </a>
-                      <a
-                        href={`https://wa.me/?text=${encodeURIComponent(
-                          `${currentSlide.title} — ${currentSlide.ctaUrl}`
-                        )}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/35 text-white text-xs sm:text-sm font-bold transition"
-                      >
-                        <MessageCircle className="w-4 h-4" />
-                        <span>Share on WhatsApp</span>
-                      </a>
-                    </div>
-
-                    {/* Billboard Controls (48px+ touch targets) */}
-                    <div className="flex items-center gap-1.5" aria-label="Billboard Controls">
-                      <button
-                        type="button"
-                        onClick={() => setIsPaused((p) => !p)}
-                        aria-label={isPaused ? 'Play billboard rotation' : 'Pause billboard rotation'}
-                        className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
-                      >
-                        {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={goPrev}
-                        aria-label="Previous campaign slide"
-                        className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
-                      >
-                        <ChevronLeft className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={goNext}
-                        aria-label="Next campaign slide"
-                        className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
-                      >
-                        <ChevronRight className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Slide Indicator Dots */}
-                  <div className="flex items-center gap-1" role="tablist" aria-label="Billboard Slides">
-                    {broadcasts.map((slide, idx) => {
-                      const isCurrent = idx === activeSlide;
-                      return (
-                        <button
-                          key={slide.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={isCurrent}
-                          aria-label={`Show slide ${idx + 1}: ${slide.division}`}
-                          onClick={() => setActiveSlide(idx)}
-                          className="min-h-[48px] min-w-[36px] inline-flex items-center justify-center cursor-pointer"
-                        >
-                          <span
-                            className={`h-2.5 rounded-full transition-all ${
-                              isCurrent ? 'w-8 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/75'
-                            }`}
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-        )}
+        {/* 2. 3-Layer Scroll-Driven 2.5D Digital Billboard Hero Stage */}
+        <BillboardHero
+          broadcasts={broadcasts}
+          activeSlide={activeSlide}
+          isPaused={isPaused}
+          currentTheme={currentTheme}
+          onTogglePause={() => setIsPaused((p) => !p)}
+          onPrev={goPrev}
+          onNext={goNext}
+          onSelectSlide={setActiveSlide}
+        />
 
         {/* 3. Color-Coded Broadcast & Campaign Cards */}
         <section aria-labelledby="broadcasts-heading" className="space-y-5">
