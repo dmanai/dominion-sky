@@ -138,7 +138,20 @@ export function BillboardHero({
     };
   }, [reducedMotion]);
 
-  if (!currentSlide) return null;
+  if (!currentSlide) {
+    return (
+      <section aria-labelledby="billboard-hero-heading" className="relative">
+        <div className="rounded-3xl border border-white/15 bg-[#0B1221]/90 backdrop-blur-xl p-8 sm:p-10 text-center space-y-2">
+          <h2 id="billboard-hero-heading" className="font-display text-xl sm:text-2xl font-bold text-white">
+            DOMINION SKY — Live Billboard Stage
+          </h2>
+          <p className="text-sm text-slate-400">
+            No hero banners are currently scheduled. New approved announcements will appear here automatically.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (reducedMotion || e.pointerType === 'touch') return;
@@ -311,10 +324,27 @@ export function BillboardHero({
                 <span className="text-white/50">·</span>
                 <span className="text-white/90">{currentSlide.category}</span>
               </span>
-              <span className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 font-semibold text-white/90">
-                {currentSlide.publishedAt}
-              </span>
+              <div className="flex items-center gap-2">
+                {currentSlide.isSponsored && (
+                  <span className="px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/45 text-pink-200 text-[11px] font-extrabold uppercase tracking-wider">
+                    Sponsored
+                  </span>
+                )}
+                <span className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 font-semibold text-white/90">
+                  {currentSlide.publishedAt}
+                </span>
+              </div>
             </div>
+
+            {currentSlide.mediaUrl && (
+              <div className="overflow-hidden rounded-2xl border border-white/20 bg-black/30 max-h-72">
+                <img
+                  src={currentSlide.mediaUrl}
+                  alt={currentSlide.heroHeadline || currentSlide.title}
+                  className="w-full max-h-72 object-cover"
+                />
+              </div>
+            )}
 
             {/* Masked Text Reveal on Active Billboard Headline */}
             <div className="space-y-3 max-w-3xl">

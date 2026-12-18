@@ -243,6 +243,11 @@ export function BroadcastDeck({
       </div>
 
       {/* Horizontal Scroll-Snap 3D Perspective Coverflow Deck */}
+      {broadcasts.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-[#0B1221]/80 p-8 text-center text-sm text-slate-400">
+          No published campaigns in this category right now. Check back soon for new DOMINION updates.
+        </div>
+      ) : (
       <div className="sky-coverflow-stage relative">
         <div
           ref={scrollerRef}
@@ -314,8 +319,25 @@ export function BroadcastDeck({
                         {item.division} · {item.category}
                       </span>
                     </span>
-                    <span className="text-white/90 font-semibold">{item.publishedAt}</span>
+                    <span className="text-white/90 font-semibold inline-flex items-center gap-2">
+                      {item.isSponsored && (
+                        <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/25 text-[10px] font-extrabold uppercase tracking-wider">
+                          Sponsored
+                        </span>
+                      )}
+                      <span>{item.publishedAt}</span>
+                    </span>
                   </div>
+
+                  {item.mediaUrl && (
+                    <div className="mx-5 mt-4 overflow-hidden rounded-xl border border-white/15 bg-black/30">
+                      <img
+                        src={item.mediaUrl}
+                        alt={item.title}
+                        className="w-full h-40 object-cover"
+                      />
+                    </div>
+                  )}
 
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2.5">
@@ -373,6 +395,7 @@ export function BroadcastDeck({
           </div>
         )}
       </div>
+      )}
     </section>
   );
 }

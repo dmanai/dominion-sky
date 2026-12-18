@@ -103,21 +103,26 @@ function PlatformIcon({ platform }: { platform: SocialPlatform }) {
   }
 }
 
-export function SocialShoutouts() {
+interface SocialShoutoutsProps {
+  liveReels?: SocialShoutoutItem[];
+  isLiveFeedMode?: boolean;
+}
+
+export function SocialShoutouts({ liveReels, isLiveFeedMode = false }: SocialShoutoutsProps) {
   const [selectedPlatform, setSelectedPlatform] = useState<'all' | SocialPlatform>('all');
   const stripRef = useRef<HTMLDivElement>(null);
 
-  const shoutouts = useMemo<SocialShoutoutItem[]>(
-    () => sanitizeSocialShoutouts(rawShoutouts as unknown as Record<string, unknown>[]),
-    []
-  );
+  const shoutouts = useMemo<SocialShoutoutItem[]>(() => {
+    if (isLiveFeedMode) return liveReels || [];
+    return sanitizeSocialShoutouts(rawShoutouts as unknown as Record<string, unknown>[]);
+  }, [isLiveFeedMode, liveReels]);
 
   const visibleShoutouts = useMemo(() => {
     if (selectedPlatform === 'all') return shoutouts;
     return shoutouts.filter((item) => item.platform === selectedPlatform);
   }, [shoutouts, selectedPlatform]);
 
-  if (shoutouts.length === 0) return null;
+  if (shoutouts.length === 0 && !isLiveFeedMode) return null;
 
   const scrollStrip = (dir: -1 | 1) => {
     const el = stripRef.current;
@@ -192,6 +197,11 @@ export function SocialShoutouts() {
       </div>
 
       {/* Horizontal Scroll-Snap 9:16 Vertical Glass Reel Strip */}
+      {visibleShoutouts.length === 0 ? (
+        <div className="rounded-2xl border border-white/10 bg-[#0B1221]/80 p-8 text-center text-sm text-slate-400">
+          No published social shoutouts yet. New creator &amp; partner spotlights will appear here automatically.
+        </div>
+      ) : (
       <div
         ref={stripRef}
         className="sky-no-scrollbar flex items-stretch gap-4 overflow-x-auto snap-x snap-mandatory py-3 px-1"
@@ -240,17 +250,27 @@ export function SocialShoutouts() {
               </div>
 
               {/* Center Visual Reel Stage */}
-              <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center py-4">
-                <div
-                  className="w-14 h-14 rounded-full flex items-center justify-center border border-white/25 bg-white/10 backdrop-blur-md text-white group-hover:scale-105 transition-transform"
-                  style={{ boxShadow: `0 0 28px ${meta.glowRgba}` }}
-                >
-                  <Play className="w-5 h-5 fill-white ml-0.5" />
+              {item.mediaUrl ? (
+                <div className="relative z-10 my-auto overflow-hidden rounded-2xl border border-white/15 bg-black/30 h-44">
+                  <img
+                    src={item.mediaUrl}
+                    alt={item.title}
+                    className="w-full h-full object-cover"
+                  />
                 </div>
-                <span className="mt-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
-                  9:16 Spotlight
-                </span>
-              </div>
+              ) : (
+                <div className="relative z-10 my-auto flex flex-col items-center justify-center text-center py-4">
+                  <div
+                    className="w-14 h-14 rounded-full flex items-center justify-center border border-white/25 bg-white/10 backdrop-blur-md text-white group-hover:scale-105 transition-transform"
+                    style={{ boxShadow: `0 0 28px ${meta.glowRgba}` }}
+                  >
+                    <Play className="w-5 h-5 fill-white ml-0.5" />
+                  </div>
+                  <span className="mt-3 text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+                    9:16 Spotlight
+                  </span>
+                </div>
+              )}
 
               {/* Bottom Glass Content + CTA */}
               <div className="relative z-10 space-y-3">
@@ -277,6 +297,7 @@ export function SocialShoutouts() {
           );
         })}
       </div>
+      )}
     </section>
   );
 }

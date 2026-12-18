@@ -1,7 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Compass, Megaphone, MessageCircle } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
-import { sanitizeBroadcasts, type SkyBroadcastItem } from './lib/skyPublicGate';
+import {
+  normalizeLiveFeedItems,
+  sanitizeBroadcasts,
+  type SkyAccentTheme,
+  type SkyBroadcastItem,
+  type SocialShoutoutItem,
+} from './lib/skyPublicGate';
 import { BillboardHero, type VentureTheme } from './components/BillboardHero';
 import { BroadcastDeck } from './components/BroadcastDeck';
 import { SocialShoutouts } from './components/SocialShoutouts';
@@ -60,7 +66,24 @@ const DEFAULT_THEME: VentureTheme = {
   pillText: '#22D3EE',
 };
 
-function getVentureTheme(name: string): VentureTheme {
+const ACCENT_THEME_MAP: Record<SkyAccentTheme, VentureTheme> = {
+  cyan: VENTURE_THEMES['Hornbill AI 3D Map'],
+  magenta: {
+    accentHex: '#DB2777',
+    secondaryHex: '#FF007A',
+    glowRgba: 'rgba(255, 0, 122, 0.36)',
+    gradient: 'linear-gradient(135deg, #9D174D 0%, #311042 100%)',
+    pillText: '#FF007A',
+  },
+  emerald: VENTURE_THEMES['First Pick Cooperative'],
+  crimson: VENTURE_THEMES['Tribal Harvest Catering'],
+  violet: VENTURE_THEMES['Feavi Creations'],
+};
+
+function getVentureTheme(name: string, accentTheme?: SkyAccentTheme): VentureTheme {
+  if (accentTheme && ACCENT_THEME_MAP[accentTheme]) {
+    return ACCENT_THEME_MAP[accentTheme];
+  }
   return VENTURE_THEMES[name] || DEFAULT_THEME;
 }
 
@@ -134,16 +157,54 @@ export function App() {
   const [isPaused, setIsPaused] = useState(false);
   const [pageScrollProgress, setPageScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [liveFeedMode, setLiveFeedMode] = useState(false);
+  const [liveHeroBanners, setLiveHeroBanners] = useState<SkyBroadcastItem[]>([]);
+  const [liveCampaignCards, setLiveCampaignCards] = useState<SkyBroadcastItem[]>([]);
+  const [liveSocialReels, setLiveSocialReels] = useState<SocialShoutoutItem[]>([]);
 
-  const broadcasts = useMemo(
+  const staticBroadcasts = useMemo(
     () => sanitizeBroadcasts(rawBroadcasts as unknown as Record<string, unknown>[]),
     []
   );
 
+  useEffect(() => {
+    const feedUrl = String(import.meta.env.VITE_SKY_FEED_URL || '').trim();
+    if (!feedUrl) return;
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 5000);
+
+    fetch(feedUrl, { signal: controller.signal, cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items)) return;
+        const normalized = normalizeLiveFeedItems(data.items as Record<string, unknown>[]);
+        setLiveHeroBanners(normalized.heroBanners);
+        setLiveCampaignCards(normalized.campaignCards);
+        setLiveSocialReels(normalized.socialReels);
+        setLiveFeedMode(true);
+        setActiveSlide(0);
+      })
+      .catch(() => {
+        // Keep static JSON fallback when VITE_SKY_FEED_URL is unreachable
+      })
+      .finally(() => {
+        window.clearTimeout(timeoutId);
+      });
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      controller.abort();
+    };
+  }, []);
+
+  const heroBroadcasts = liveFeedMode ? liveHeroBanners : staticBroadcasts;
+  const deckBroadcasts = liveFeedMode ? liveCampaignCards : staticBroadcasts;
+
   const visibleBroadcasts = useMemo(() => {
-    if (selectedCategory === 'All') return broadcasts;
-    return broadcasts.filter((item) => item.category === selectedCategory);
-  }, [broadcasts, selectedCategory]);
+    if (selectedCategory === 'All') return deckBroadcasts;
+    return deckBroadcasts.filter((item) => item.category === selectedCategory);
+  }, [deckBroadcasts, selectedCategory]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -185,23 +246,29 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (isPaused || broadcasts.length <= 1) return;
+    if (isPaused || heroBroadcasts.length <= 1) return;
     const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % broadcasts.length);
+      setActiveSlide((prev) => (prev + 1) % heroBroadcasts.length);
     }, 6000);
     return () => window.clearInterval(timer);
-  }, [isPaused, broadcasts.length]);
+  }, [isPaused, heroBroadcasts.length]);
 
-  const currentSlide = broadcasts[activeSlide] || broadcasts[0];
-  const currentTheme = currentSlide ? getVentureTheme(currentSlide.division) : DEFAULT_THEME;
+  const currentSlide = heroBroadcasts[activeSlide] || heroBroadcasts[0];
+  const currentTheme = currentSlide
+    ? getVentureTheme(currentSlide.division, currentSlide.accentTheme)
+    : DEFAULT_THEME;
 
   const goPrev = () => {
-    setActiveSlide((prev) => (prev - 1 + broadcasts.length) % broadcasts.length);
+    if (heroBroadcasts.length === 0) return;
+    setActiveSlide((prev) => (prev - 1 + heroBroadcasts.length) % heroBroadcasts.length);
   };
 
   const goNext = () => {
-    setActiveSlide((prev) => (prev + 1) % broadcasts.length);
+    if (heroBroadcasts.length === 0) return;
+    setActiveSlide((prev) => (prev + 1) % heroBroadcasts.length);
   };
+
+  const marqueeItems = heroBroadcasts.length > 0 ? heroBroadcasts : deckBroadcasts;
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#070B14] text-[#F8FAFC] overflow-x-clip">
@@ -249,41 +316,43 @@ export function App() {
       />
 
       {/* 1. Seamless Infinite LED Text Marquee Ribbon */}
-      <div
-        className="sky-marquee-wrap overflow-hidden bg-[#050811]/95 border-b border-white/10 backdrop-blur-md"
-        aria-label="Live Broadcast Ticker"
-      >
-        <div className="sky-marquee-track py-2.5 text-xs font-semibold tracking-wide">
-          {[...broadcasts, ...broadcasts].map((item, idx) => {
-            const theme = getVentureTheme(item.division);
-            return (
-              <a
-                key={`${item.id}-${idx}`}
-                href={item.ctaUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2.5 px-6 text-slate-200 hover:text-white transition whitespace-nowrap"
-              >
-                <span
-                  className="inline-block w-2 h-2 rounded-full shrink-0"
-                  style={{
-                    backgroundColor: theme.secondaryHex,
-                    boxShadow: `0 0 8px ${theme.secondaryHex}`,
-                  }}
-                />
-                <span
-                  className="font-display font-bold uppercase tracking-wider"
-                  style={{ color: theme.secondaryHex }}
+      {marqueeItems.length > 0 && (
+        <div
+          className="sky-marquee-wrap overflow-hidden bg-[#050811]/95 border-b border-white/10 backdrop-blur-md"
+          aria-label="Live Broadcast Ticker"
+        >
+          <div className="sky-marquee-track py-2.5 text-xs font-semibold tracking-wide">
+            {[...marqueeItems, ...marqueeItems].map((item, idx) => {
+              const theme = getVentureTheme(item.division, item.accentTheme);
+              return (
+                <a
+                  key={`${item.id}-${idx}`}
+                  href={item.ctaUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-6 text-slate-200 hover:text-white transition whitespace-nowrap"
                 >
-                  {item.division}
-                </span>
-                <span>{item.heroHeadline || item.title}</span>
-                <span className="text-cyan-400/70">✦</span>
-              </a>
-            );
-          })}
+                  <span
+                    className="inline-block w-2 h-2 rounded-full shrink-0"
+                    style={{
+                      backgroundColor: theme.secondaryHex,
+                      boxShadow: `0 0 8px ${theme.secondaryHex}`,
+                    }}
+                  />
+                  <span
+                    className="font-display font-bold uppercase tracking-wider"
+                    style={{ color: theme.secondaryHex }}
+                  >
+                    {item.division}
+                  </span>
+                  <span>{item.heroHeadline || item.title}</span>
+                  <span className="text-cyan-400/70">✦</span>
+                </a>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Parent Gateway Strip */}
       <div className="bg-slate-950/70 border-b border-white/10 backdrop-blur-md">
@@ -329,7 +398,7 @@ export function App() {
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-14">
         {/* 3. Interactive 3D Perspective Hero Billboard */}
         <BillboardHero
-          broadcasts={broadcasts}
+          broadcasts={heroBroadcasts}
           activeSlide={activeSlide}
           isPaused={isPaused}
           currentTheme={currentTheme}
@@ -345,12 +414,12 @@ export function App() {
           selectedCategory={selectedCategory}
           categories={CATEGORIES}
           onSelectCategory={setSelectedCategory}
-          getTheme={getVentureTheme}
+          getTheme={(division) => getVentureTheme(division)}
           reducedMotion={reducedMotion}
         />
 
         {/* 5. 9:16 Vertical Glass Reel Strip */}
-        <SocialShoutouts />
+        <SocialShoutouts liveReels={liveSocialReels} isLiveFeedMode={liveFeedMode} />
 
         {/* 6. Asymmetric Bento Grid */}
         <EcosystemBento

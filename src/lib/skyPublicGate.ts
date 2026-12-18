@@ -1,4 +1,5 @@
 export type SocialPlatform = 'youtube' | 'instagram' | 'facebook' | 'whatsapp';
+export type SkyAccentTheme = 'cyan' | 'magenta' | 'emerald' | 'crimson' | 'violet';
 
 export interface SocialShoutoutItem {
   id: string;
@@ -7,6 +8,8 @@ export interface SocialShoutoutItem {
   subtitle: string;
   url: string;
   badge?: string;
+  mediaUrl?: string;
+  isSponsored?: boolean;
   active: boolean;
 }
 
@@ -56,6 +59,9 @@ export interface SkyBroadcastItem {
   publishedAt: string;
   ctaLabel: string;
   ctaUrl: string;
+  mediaUrl?: string;
+  isSponsored?: boolean;
+  accentTheme?: SkyAccentTheme;
   founderApproved: boolean;
   decisionId: string;
 }
@@ -111,4 +117,96 @@ export function sanitizeBroadcasts(rawItems: Record<string, unknown>[]): SkyBroa
         decisionId: String(clean.decisionId || ''),
       };
     });
+}
+
+export interface SkyLiveFeedNormalized {
+  heroBanners: SkyBroadcastItem[];
+  campaignCards: SkyBroadcastItem[];
+  socialReels: SocialShoutoutItem[];
+}
+
+function inferSocialPlatform(url: string): SocialPlatform {
+  const lower = url.toLowerCase();
+  if (lower.includes('youtube.com') || lower.includes('youtu.be')) return 'youtube';
+  if (lower.includes('instagram.com')) return 'instagram';
+  if (lower.includes('facebook.com') || lower.includes('fb.com')) return 'facebook';
+  return 'whatsapp';
+}
+
+function isSafeMediaUrl(url: unknown): url is string {
+  if (typeof url !== 'string') return false;
+  const trimmed = url.trim();
+  return trimmed.startsWith('https://') || trimmed.startsWith('data:image/');
+}
+
+export function normalizeLiveFeedItems(rawItems: Record<string, unknown>[]): SkyLiveFeedNormalized {
+  const heroBanners: SkyBroadcastItem[] = [];
+  const campaignCards: SkyBroadcastItem[] = [];
+  const socialReels: SocialShoutoutItem[] = [];
+
+  for (const raw of rawItems) {
+    if (!raw || raw.founder_approved !== true || !raw.id || !raw.title) continue;
+    const destUrl = String(raw.destination_url || '').trim();
+    if (!destUrl.startsWith('https://')) continue;
+
+    const slot = String(raw.slot || 'campaign_card');
+    const adType = String(raw.ad_type || 'dominion_venture');
+    const isSponsored = adType === 'paid_ad';
+    const mediaUrl = isSafeMediaUrl(raw.media_url) ? raw.media_url.trim() : undefined;
+    const accentTheme = (
+      ['cyan', 'magenta', 'emerald', 'crimson', 'violet'].includes(String(raw.accent_theme))
+        ? String(raw.accent_theme)
+        : 'cyan'
+    ) as SkyAccentTheme;
+
+    const publishedLabel = raw.published_at
+      ? new Date(String(raw.published_at)).toLocaleDateString('en-IN', {
+          month: 'short',
+          year: 'numeric',
+        })
+      : 'Live';
+
+    if (slot === 'social_reel') {
+      socialReels.push({
+        id: String(raw.id),
+        platform: inferSocialPlatform(destUrl),
+        title: String(raw.title).trim(),
+        subtitle: String(raw.subtitle || '').trim(),
+        url: destUrl,
+        badge: isSponsored ? 'Sponsored' : String(raw.venture_tag || 'DOMINION').trim(),
+        mediaUrl,
+        isSponsored,
+        active: true,
+      });
+      continue;
+    }
+
+    const mapped: SkyBroadcastItem = {
+      id: String(raw.id),
+      title: String(raw.title).trim(),
+      summary: String(raw.subtitle || '').trim(),
+      heroHeadline: String(raw.title).trim(),
+      heroHighlight: String(raw.subtitle || '').trim(),
+      division: String(raw.venture_tag || 'DOMINION').trim(),
+      category: (['Broadcast', 'Campaign', 'Ecosystem'].includes(String(raw.category))
+        ? String(raw.category)
+        : 'Campaign') as SkyBroadcastItem['category'],
+      publishedAt: publishedLabel,
+      ctaLabel: String(raw.cta_label || 'Learn More').trim(),
+      ctaUrl: destUrl,
+      mediaUrl,
+      isSponsored,
+      accentTheme,
+      founderApproved: true,
+      decisionId: String(raw.decision_id || 'LAB-DEC-0002'),
+    };
+
+    if (slot === 'hero_banner') {
+      heroBanners.push(mapped);
+    } else {
+      campaignCards.push(mapped);
+    }
+  }
+
+  return { heroBanners, campaignCards, socialReels };
 }
