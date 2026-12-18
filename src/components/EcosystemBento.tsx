@@ -102,7 +102,7 @@ export function EcosystemBento({ ventures, getTheme, reducedMotion }: EcosystemB
 
                 <div className="flex items-start justify-between gap-3">
                   <span
-                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border border-white/15 bg-white/5 text-white"
+                    className="font-mono inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider border border-white/15 bg-white/5 text-white"
                   >
                     <span
                       className="w-2 h-2 rounded-full"

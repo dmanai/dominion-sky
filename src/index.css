@@ -5,8 +5,10 @@
   --sky-surface: rgba(15, 23, 42, 0.72);
   --sky-ink: #F8FAFC;
   --sky-muted: #94A3B8;
-  --font-display: 'Syne', system-ui, -apple-system, sans-serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-billboard: 'Oswald', system-ui, -apple-system, sans-serif;
+  --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
@@ -23,8 +25,19 @@ body {
   overflow-x: clip;
 }
 
+.font-billboard {
+  font-family: var(--font-billboard);
+  line-height: 1.05;
+  letter-spacing: 0.01em;
+}
+
 .font-display {
   font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 ::selection {

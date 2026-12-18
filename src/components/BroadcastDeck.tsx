@@ -307,7 +307,7 @@ export function BroadcastDeck({
                 <article className="h-full overflow-hidden rounded-[15px] bg-[#0B1221]/95 backdrop-blur-xl flex flex-col justify-between">
                   {/* Illuminated Venture Header Band */}
                   <div
-                    className="px-5 py-3 text-white flex flex-wrap items-center justify-between gap-2 text-xs font-bold"
+                    className="font-mono px-5 py-3 text-white flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold"
                     style={{ background: theme.gradient }}
                   >
                     <span className="uppercase tracking-wider inline-flex items-center gap-2">
@@ -319,9 +319,9 @@ export function BroadcastDeck({
                         {item.division} · {item.category}
                       </span>
                     </span>
-                    <span className="text-white/90 font-semibold inline-flex items-center gap-2">
+                    <span className="text-white/90 font-medium inline-flex items-center gap-2">
                       {item.isSponsored && (
-                        <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/25 text-[10px] font-extrabold uppercase tracking-wider">
+                        <span className="px-2 py-0.5 rounded-full bg-black/35 border border-white/25 text-[10px] font-semibold uppercase tracking-wider">
                           Sponsored
                         </span>
                       )}
@@ -341,7 +341,7 @@ export function BroadcastDeck({
 
                   <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2.5">
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-white leading-snug">
+                      <h3 className="font-billboard text-xl sm:text-2xl font-bold uppercase text-white">
                         {item.title}
                       </h3>
                       <p className="text-sm text-slate-300 leading-relaxed">{item.summary}</p>

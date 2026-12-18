@@ -312,7 +312,7 @@ export function BillboardHero({
           {/* Foreground Interactive & Typography Content */}
           <div className="relative z-20 flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 font-bold uppercase tracking-wider">
+              <span className="font-mono inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 font-semibold uppercase tracking-wider">
                 <span
                   className="w-2 h-2 rounded-full"
                   style={{
@@ -324,13 +324,13 @@ export function BillboardHero({
                 <span className="text-white/50">·</span>
                 <span className="text-white/90">{currentSlide.category}</span>
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 font-mono">
                 {currentSlide.isSponsored && (
-                  <span className="px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/45 text-pink-200 text-[11px] font-extrabold uppercase tracking-wider">
+                  <span className="px-2.5 py-1 rounded-full bg-pink-500/20 border border-pink-400/45 text-pink-200 text-[11px] font-semibold uppercase tracking-wider">
                     Sponsored
                   </span>
                 )}
-                <span className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 font-semibold text-white/90">
+                <span className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 font-medium text-white/90">
                   {currentSlide.publishedAt}
                 </span>
               </div>
@@ -352,7 +352,7 @@ export function BillboardHero({
                 <h2
                   key={`headline-${currentSlide.id}`}
                   id="billboard-hero-heading"
-                  className="sky-text-reveal font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight leading-[1.12] text-white drop-shadow-sm"
+                  className="sky-text-reveal font-billboard text-3xl sm:text-5xl lg:text-[3.25rem] font-bold uppercase text-white drop-shadow-sm"
                 >
                   {currentSlide.heroHeadline || currentSlide.title}
                 </h2>

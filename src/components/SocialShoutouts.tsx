@@ -150,10 +150,10 @@ export function SocialShoutouts({ liveReels, isLiveFeedMode = false }: SocialSho
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 max-w-full">
           <div
             aria-label="Social Platform Filter"
-            className="flex flex-wrap gap-1.5 p-1 rounded-2xl bg-slate-900/80 border border-white/10 backdrop-blur-md"
+            className="sky-no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto p-1 rounded-2xl bg-slate-900/80 border border-white/10 backdrop-blur-md max-w-full"
           >
             {PLATFORM_FILTERS.map((platform) => {
               const active = selectedPlatform === platform;
@@ -163,7 +163,7 @@ export function SocialShoutouts({ liveReels, isLiveFeedMode = false }: SocialSho
                   key={platform}
                   type="button"
                   onClick={() => setSelectedPlatform(platform)}
-                  className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap min-h-[40px] px-3 sm:px-3.5 py-1.5 rounded-xl font-mono text-[11px] sm:text-xs font-semibold transition cursor-pointer ${
                     active
                       ? 'bg-white/15 text-white border border-white/25 shadow-sm'
                       : 'text-slate-400 hover:text-white border border-transparent'
@@ -237,13 +237,13 @@ export function SocialShoutouts({ liveReels, isLiveFeedMode = false }: SocialSho
                       <PlatformIcon platform={item.platform} />
                     </span>
                   </span>
-                  <span className="text-xs font-bold uppercase tracking-wider text-white">
+                  <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-white">
                     {meta.label}
                   </span>
                 </div>
 
                 {item.badge && (
-                  <span className="px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-slate-200">
+                  <span className="font-mono px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[10px] font-semibold text-slate-200">
                     {item.badge}
                   </span>
                 )}

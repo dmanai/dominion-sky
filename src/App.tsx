@@ -340,7 +340,7 @@ export function App() {
                     }}
                   />
                   <span
-                    className="font-display font-bold uppercase tracking-wider"
+                    className="font-mono font-semibold uppercase tracking-wider"
                     style={{ color: theme.secondaryHex }}
                   >
                     {item.division}
@@ -376,7 +376,7 @@ export function App() {
       <header className="relative border-b border-white/10 bg-[#070B14]/60 backdrop-blur-xl">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-cyan-400/30 text-xs font-bold tracking-wider uppercase text-cyan-300">
+            <div className="font-mono inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-cyan-400/30 text-xs font-semibold tracking-wider uppercase text-cyan-300">
               <Compass className="w-3.5 h-3.5 text-cyan-400" />
               <span>sky.hornbillaistudio.in</span>
             </div>
@@ -388,7 +388,7 @@ export function App() {
               campaigns and direct gateways to every public DOMINION venture.
             </p>
           </div>
-          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs font-bold text-emerald-300">
+          <div className="font-mono inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
             <Megaphone className="w-4 h-4 shrink-0" />
             <span>Official DOMINION Broadcasts</span>
           </div>
