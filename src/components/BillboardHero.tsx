@@ -11,6 +11,8 @@ import type { SkyBroadcastItem } from '../lib/skyPublicGate';
 
 export interface VentureTheme {
   accentHex: string;
+  secondaryHex: string;
+  glowRgba: string;
   gradient: string;
   pillText: string;
 }
@@ -26,6 +28,50 @@ interface BillboardHeroProps {
   onSelectSlide: (idx: number) => void;
 }
 
+interface MagneticLinkProps {
+  href: string;
+  className: string;
+  reducedMotion: boolean;
+  children: React.ReactNode;
+}
+
+function MagneticLink({ href, className, reducedMotion, children }: MagneticLinkProps) {
+  const [offset, setOffset] = useState({ x: 0, y: 0, hovered: false });
+
+  const handleMove = (e: React.PointerEvent<HTMLAnchorElement>) => {
+    if (reducedMotion || e.pointerType === 'touch') return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = ((e.clientX - rect.left) / rect.width - 0.5) * 10;
+    const dy = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
+    setOffset({ x: Number(dx.toFixed(2)), y: Number(dy.toFixed(2)), hovered: true });
+  };
+
+  const reset = () => setOffset({ x: 0, y: 0, hovered: false });
+
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onPointerMove={handleMove}
+      onPointerLeave={reset}
+      onPointerCancel={reset}
+      className={`sky-magnetic-btn ${className}`}
+      style={
+        reducedMotion
+          ? undefined
+          : {
+              transform: offset.hovered
+                ? `translate3d(${offset.x}px, ${offset.y}px, 0) scale(1.025)`
+                : 'translate3d(0, 0, 0) scale(1)',
+            }
+      }
+    >
+      {children}
+    </a>
+  );
+}
+
 export function BillboardHero({
   broadcasts,
   activeSlide,
@@ -37,6 +83,7 @@ export function BillboardHero({
   onSelectSlide,
 }: BillboardHeroProps) {
   const stageRef = useRef<HTMLDivElement>(null);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
   const [pointer, setPointer] = useState({ nx: 0, ny: 0 });
   const [scrollProgress, setScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -105,40 +152,74 @@ export function BillboardHero({
     setPointer({ nx: 0, ny: 0 });
   };
 
-  const tiltRx = reducedMotion ? 0 : Number((-pointer.ny * 5).toFixed(2));
-  const tiltRy = reducedMotion ? 0 : Number((pointer.nx * 6).toFixed(2));
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest('a, button')) return;
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!swipeStartRef.current) return;
+    const dx = e.clientX - swipeStartRef.current.x;
+    const dy = e.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      if (dx < 0) onNext();
+      else onPrev();
+    }
+  };
+
+  const tiltRx = reducedMotion ? 0 : Number((-pointer.ny * 6).toFixed(2));
+  const tiltRy = reducedMotion ? 0 : Number((pointer.nx * 7).toFixed(2));
 
   const sceneTransform = reducedMotion
     ? 'translate3d(0, 0, 0)'
-    : `translate3d(${(pointer.nx * 8).toFixed(1)}px, ${(scrollProgress * 10 + pointer.ny * 5).toFixed(1)}px, 0)`;
+    : `translate3d(${(pointer.nx * 10).toFixed(1)}px, ${(scrollProgress * 10 + pointer.ny * 6).toFixed(1)}px, 0)`;
 
   const midTransform = reducedMotion
     ? 'translate3d(0, 0, 0)'
-    : `translate3d(${(pointer.nx * -10).toFixed(1)}px, ${(scrollProgress * 22 + pointer.ny * -7).toFixed(1)}px, 0)`;
+    : `translate3d(${(pointer.nx * -12).toFixed(1)}px, ${(scrollProgress * 22 + pointer.ny * -8).toFixed(1)}px, 0)`;
 
   const nearTransform = reducedMotion
     ? 'translate3d(0, 0, 0)'
-    : `translate3d(${(pointer.nx * -20).toFixed(1)}px, ${(scrollProgress * 36 + pointer.ny * -14).toFixed(1)}px, 0)`;
+    : `translate3d(${(pointer.nx * -22).toFixed(1)}px, ${(scrollProgress * 36 + pointer.ny * -14).toFixed(1)}px, 0)`;
 
   return (
-    <section aria-labelledby="billboard-hero-heading" className="space-y-4">
+    <section aria-labelledby="billboard-hero-heading" className="relative space-y-4">
+      {/* Dynamic Ambient Glow Behind Stage */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -inset-y-8 -z-10 rounded-[3rem] blur-3xl transition-all duration-700"
+        style={{
+          background: `radial-gradient(65% 65% at 50% 45%, ${currentTheme.glowRgba}, transparent 74%)`,
+        }}
+      />
+
       <div
         ref={stageRef}
-        className="sky-billboard-stage"
+        className="sky-billboard-stage touch-pan-y select-none"
         onPointerMove={handlePointerMove}
         onPointerLeave={resetPointer}
         onPointerCancel={resetPointer}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
       >
         <div
-          className="sky-billboard-panel relative overflow-hidden rounded-3xl border border-white/25 p-6 sm:p-10 text-white"
+          className="sky-billboard-panel relative overflow-hidden rounded-3xl border border-white/15 p-6 sm:p-10 text-white"
           style={{
             transform: `rotateX(${tiltRx}deg) rotateY(${tiltRy}deg)`,
+            boxShadow: `0 32px 72px -18px ${currentTheme.glowRgba}, 0 0 0 1px rgba(255,255,255,0.14)`,
           }}
         >
-          {/* Layer 1 (z-scene): Far Venture Gradient + Warm Ambient Glow */}
+          {/* Crisp 1px Specular Highlight Top Glass Rim */}
           <div
             aria-hidden="true"
-            className="sky-layer-scene pointer-events-none absolute -inset-[8%]"
+            className="sky-specular-rim pointer-events-none absolute top-0 left-0 right-0 h-[1px] z-30"
+          />
+
+          {/* Layer 1 (z-scene): Far Venture Gradient + Luminous Spotlight */}
+          <div
+            aria-hidden="true"
+            className="sky-layer-scene pointer-events-none absolute -inset-[8%] transition-[background] duration-700"
             style={{
               background: currentTheme.gradient,
               transform: sceneTransform,
@@ -148,28 +229,20 @@ export function BillboardHero({
               className="absolute inset-0"
               style={{
                 background:
-                  'radial-gradient(circle at 82% 22%, rgba(250, 247, 242, 0.22) 0%, transparent 56%)',
+                  'radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.24) 0%, transparent 54%)',
               }}
             />
           </div>
 
-          {/* Layer 2 (z-mid): Midground Inline SVG Naga Geometric Weave (< 2 KB) */}
+          {/* Layer 2 (z-mid): Midground Inline SVG Naga Geometric Weave */}
           <div
             aria-hidden="true"
             className="sky-layer-mid pointer-events-none absolute -inset-[6%]"
             style={{ transform: midTransform }}
           >
-            <svg
-              className="h-full w-full opacity-15"
-              xmlns="http://www.w3.org/2000/svg"
-            >
+            <svg className="h-full w-full opacity-15" xmlns="http://www.w3.org/2000/svg">
               <defs>
-                <pattern
-                  id="naga-weave"
-                  width="48"
-                  height="48"
-                  patternUnits="userSpaceOnUse"
-                >
+                <pattern id="naga-weave" width="48" height="48" patternUnits="userSpaceOnUse">
                   <path
                     d="M24 2 L46 24 L24 46 L2 24 Z"
                     fill="none"
@@ -179,7 +252,7 @@ export function BillboardHero({
                   <path
                     d="M24 10 L38 24 L24 38 L10 24 Z"
                     fill="none"
-                    stroke="#FAF7F2"
+                    stroke="#F8FAFC"
                     strokeWidth="1"
                   />
                   <circle cx="24" cy="24" r="2.2" fill="#FFFFFF" />
@@ -201,23 +274,15 @@ export function BillboardHero({
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <path
-                d="M120 12 L228 120 L120 228 L12 120 Z"
-                stroke="#FAF7F2"
-                strokeWidth="2.5"
-              />
-              <path
-                d="M120 42 L198 120 L120 198 L42 120 Z"
-                stroke="#E7C98F"
-                strokeWidth="2"
-              />
+              <path d="M120 12 L228 120 L120 228 L12 120 Z" stroke="#FFFFFF" strokeWidth="2.5" />
+              <path d="M120 42 L198 120 L120 198 L42 120 Z" stroke="#E2E8F0" strokeWidth="2" />
               <path
                 d="M120 74 L166 120 L120 166 L74 120 Z"
-                fill="rgba(250, 247, 242, 0.14)"
+                fill="rgba(255, 255, 255, 0.14)"
                 stroke="#FFFFFF"
                 strokeWidth="1.5"
               />
-              <circle cx="120" cy="120" r="5" fill="#FAF7F2" />
+              <circle cx="120" cy="120" r="5" fill="#FFFFFF" />
             </svg>
 
             <svg
@@ -226,64 +291,75 @@ export function BillboardHero({
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <path
-                d="M100 10 L190 100 L100 190 L10 100 Z"
-                stroke="#FAF7F2"
-                strokeWidth="2"
-              />
-              <path
-                d="M100 44 L156 100 L100 156 L44 100 Z"
-                stroke="#E7C98F"
-                strokeWidth="1.5"
-              />
+              <path d="M100 10 L190 100 L100 190 L10 100 Z" stroke="#FFFFFF" strokeWidth="2" />
+              <path d="M100 44 L156 100 L100 156 L44 100 Z" stroke="#E2E8F0" strokeWidth="1.5" />
             </svg>
           </div>
 
           {/* Foreground Interactive & Typography Content */}
           <div className="relative z-20 flex flex-col gap-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs border border-white/25 font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 font-bold uppercase tracking-wider">
+                <span
+                  className="w-2 h-2 rounded-full"
+                  style={{
+                    backgroundColor: currentTheme.secondaryHex,
+                    boxShadow: `0 0 10px ${currentTheme.secondaryHex}`,
+                  }}
+                />
                 <span>{currentSlide.division}</span>
-                <span>·</span>
-                <span>{currentSlide.category}</span>
+                <span className="text-white/50">·</span>
+                <span className="text-white/90">{currentSlide.category}</span>
               </span>
-              <span className="font-semibold text-white/90">{currentSlide.publishedAt}</span>
+              <span className="px-3 py-1 rounded-full bg-black/25 backdrop-blur-xs border border-white/15 font-semibold text-white/90">
+                {currentSlide.publishedAt}
+              </span>
             </div>
 
+            {/* Masked Text Reveal on Active Billboard Headline */}
             <div className="space-y-3 max-w-3xl">
-              <h2
-                id="billboard-hero-heading"
-                className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white drop-shadow-xs"
-              >
-                {currentSlide.heroHeadline || currentSlide.title}
-              </h2>
-              <p className="text-sm sm:text-base text-white/90 leading-relaxed">
-                {currentSlide.heroHighlight || currentSlide.summary}
-              </p>
+              <div className="overflow-hidden">
+                <h2
+                  key={`headline-${currentSlide.id}`}
+                  id="billboard-hero-heading"
+                  className="sky-text-reveal font-display text-2xl sm:text-4xl lg:text-[2.65rem] font-extrabold tracking-tight leading-[1.12] text-white drop-shadow-sm"
+                >
+                  {currentSlide.heroHeadline || currentSlide.title}
+                </h2>
+              </div>
+              <div className="overflow-hidden">
+                <p
+                  key={`highlight-${currentSlide.id}`}
+                  className="sky-text-reveal text-sm sm:text-base text-white/90 leading-relaxed"
+                  style={reducedMotion ? undefined : { animationDelay: '70ms' }}
+                >
+                  {currentSlide.heroHighlight || currentSlide.summary}
+                </p>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <div className="flex flex-wrap items-center gap-3">
-                <a
+                <MagneticLink
                   href={currentSlide.ctaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FAF7F2] hover:bg-white text-[#3D2314] text-xs sm:text-sm font-extrabold tracking-wide shadow-md transition"
+                  reducedMotion={reducedMotion}
+                  className="min-h-[48px] inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-50 text-[#070B14] text-xs sm:text-sm font-extrabold tracking-wide shadow-lg"
                 >
                   <span>{currentSlide.ctaLabel}</span>
                   <ExternalLink className="w-4 h-4" />
-                </a>
-                <a
+                </MagneticLink>
+                <MagneticLink
                   href={`https://wa.me/?text=${encodeURIComponent(
-                    `${currentSlide.title} — ${currentSlide.ctaUrl}`
+                    `*${currentSlide.heroHeadline || currentSlide.title}*\n${
+                      currentSlide.heroHighlight || currentSlide.summary
+                    }\n\n${currentSlide.ctaUrl}`
                   )}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/35 text-white text-xs sm:text-sm font-bold transition"
+                  reducedMotion={reducedMotion}
+                  className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-black/30 hover:bg-black/45 backdrop-blur-md border border-white/30 text-white text-xs sm:text-sm font-bold"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Share on WhatsApp</span>
-                </a>
+                </MagneticLink>
               </div>
 
               {/* Billboard Controls (48px+ touch targets) */}
@@ -292,7 +368,7 @@ export function BillboardHero({
                   type="button"
                   onClick={onTogglePause}
                   aria-label={isPaused ? 'Play billboard rotation' : 'Pause billboard rotation'}
-                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
+                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-black/30 hover:bg-black/45 backdrop-blur-md border border-white/25 text-white cursor-pointer transition"
                 >
                   {isPaused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
                 </button>
@@ -300,7 +376,7 @@ export function BillboardHero({
                   type="button"
                   onClick={onPrev}
                   aria-label="Previous campaign slide"
-                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
+                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-black/30 hover:bg-black/45 backdrop-blur-md border border-white/25 text-white cursor-pointer transition"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -308,7 +384,7 @@ export function BillboardHero({
                   type="button"
                   onClick={onNext}
                   aria-label="Next campaign slide"
-                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white cursor-pointer transition"
+                  className="min-h-[48px] min-w-[48px] inline-flex items-center justify-center rounded-xl bg-black/30 hover:bg-black/45 backdrop-blur-md border border-white/25 text-white cursor-pointer transition"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -330,8 +406,8 @@ export function BillboardHero({
                     className="min-h-[48px] min-w-[36px] inline-flex items-center justify-center cursor-pointer"
                   >
                     <span
-                      className={`h-2.5 rounded-full transition-all ${
-                        isCurrent ? 'w-8 bg-white' : 'w-2.5 bg-white/45 hover:bg-white/75'
+                      className={`h-2.5 rounded-full transition-all duration-300 ${
+                        isCurrent ? 'w-8 bg-white shadow-[0_0_12px_rgba(255,255,255,0.8)]' : 'w-2.5 bg-white/40 hover:bg-white/70'
                       }`}
                     />
                   </button>
