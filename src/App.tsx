@@ -355,8 +355,7 @@ export function App() {
               DOMINION SKY
             </h1>
             <p className="text-base sm:text-lg text-[#4A3B31] leading-relaxed not-italic">
-              Warm editorial 3D showcase for Nagaland seasonal campaigns, Tribal Harvest feasts,
-              local produce, digital greetings, and verified DOMINION ventures.
+              Public Broadcast &amp; Ecosystem Showcase for Nagaland.
             </p>
           </div>
 
