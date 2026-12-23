@@ -298,3 +298,181 @@ export function normalizeLiveFeedItems(rawItems: Record<string, unknown>[]): Sky
 
   return { heroBanners, campaignCards, socialReels };
 }
+
+export type LaunchHubStatus = 'live' | 'coming_soon' | 'paused';
+
+export interface PublicLaunchHubCard {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  description: string;
+  url: string;
+  ctaLabel: string;
+  themeKey: SkyAccentTheme;
+  effectiveStatus: LaunchHubStatus;
+  launchAt: string | null;
+  autoLaunch: boolean;
+  customNote: string | null;
+  sortOrder: number;
+}
+
+const VALID_THEME_KEYS: ReadonlySet<SkyAccentTheme> = new Set([
+  'cyan',
+  'emerald',
+  'crimson',
+  'violet',
+  'magenta',
+]);
+
+const FORBIDDEN_HUB_PATH_RX = /^\/(admin|hq|internal)\b/i;
+
+function isSafePublicHubUrl(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed.startsWith('https://')) return false;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    // Never allow internal HQ subdomain or admin paths on public SKY
+    if (host.startsWith('hq.') || host === 'hq') return false;
+    if (FORBIDDEN_HUB_PATH_RX.test(parsed.pathname)) return false;
+    if (isBlockedPublicEntry(trimmed)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Formats an ISO timestamp explicitly in Asia/Kolkata (IST) for Coming Soon cards,
+ * e.g. "28 Dec 2026, 6:00 PM IST".
+ */
+export function formatIstLaunchDate(isoString: string | null | undefined): string | null {
+  if (!isoString) return null;
+  const date = new Date(String(isoString).trim());
+  if (Number.isNaN(date.getTime())) return null;
+
+  try {
+    const datePart = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    }).format(date);
+
+    const timePart = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true,
+    })
+      .format(date)
+      .replace(/\bam\b/i, 'AM')
+      .replace(/\bpm\b/i, 'PM');
+
+    return `${datePart}, ${timePart} IST`;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Normalizes and filters HQ-controlled `launch_hub` cards from VITE_SKY_FEED_URL:
+ * - Enforces HTTPS, non-HQ host, non-admin path, and Thrift & Credit blocklist
+ * - Mirrors HQ visibility rules (hides `hidden` and `paused` with `show_when_paused === false`)
+ * - Honors `effective_status` or auto-promotes due `coming_soon` cards with `auto_launch === true`
+ * - Normalizes display typos ("COMMING SOON" -> "COMING SOON")
+ * - Sorts by `sort_order` ascending
+ */
+export function normalizeLaunchHubCards(rawItems: unknown): PublicLaunchHubCard[] {
+  if (!Array.isArray(rawItems)) return [];
+
+  const nowMs = Date.now();
+  const cards: PublicLaunchHubCard[] = [];
+
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== 'object') continue;
+    const raw = entry as Record<string, unknown>;
+
+    const id = String(raw.id || '').trim();
+    const rawTitle = String(raw.title || '').trim();
+    const url = String(raw.url || '').trim();
+    if (!id || !rawTitle || !isSafePublicHubUrl(url)) continue;
+
+    if (
+      isBlockedPublicEntry(
+        id,
+        raw.slug,
+        rawTitle,
+        raw.category,
+        raw.description,
+        raw.cta_label,
+        raw.custom_note,
+        url
+      )
+    ) {
+      continue;
+    }
+
+    const hubStatus = String(raw.hub_status || 'live').trim().toLowerCase();
+    if (hubStatus === 'hidden') continue;
+
+    const showWhenPaused = raw.show_when_paused === true;
+    if (hubStatus === 'paused' && !showWhenPaused) continue;
+
+    const autoLaunch = raw.auto_launch === true;
+    const rawLaunchAt =
+      typeof raw.launch_at === 'string' && raw.launch_at.trim().length > 0
+        ? raw.launch_at.trim()
+        : null;
+    const launchAtMs = rawLaunchAt ? Date.parse(rawLaunchAt) : Number.NaN;
+
+    const rawEffective = String(raw.effective_status || '').trim().toLowerCase();
+    if (rawEffective === 'hidden') continue;
+
+    let effectiveStatus: LaunchHubStatus | null = null;
+    if (rawEffective === 'live' || rawEffective === 'coming_soon' || rawEffective === 'paused') {
+      effectiveStatus = rawEffective;
+    } else if (hubStatus === 'coming_soon') {
+      effectiveStatus =
+        autoLaunch && !Number.isNaN(launchAtMs) && launchAtMs <= nowMs ? 'live' : 'coming_soon';
+    } else if (hubStatus === 'paused') {
+      effectiveStatus = 'paused';
+    } else if (hubStatus === 'live') {
+      effectiveStatus = 'live';
+    }
+
+    if (!effectiveStatus) continue;
+    if (effectiveStatus === 'paused' && !showWhenPaused) continue;
+
+    const rawTheme = String(raw.theme_key || '').trim().toLowerCase() as SkyAccentTheme;
+    const themeKey: SkyAccentTheme = VALID_THEME_KEYS.has(rawTheme) ? rawTheme : 'emerald';
+
+    const sortNum = Number(raw.sort_order);
+    const sortOrder = Number.isFinite(sortNum) ? sortNum : 999;
+
+    const rawNote =
+      typeof raw.custom_note === 'string' && raw.custom_note.trim().length > 0
+        ? normalizeDisplayText(raw.custom_note)
+        : null;
+
+    cards.push({
+      id,
+      slug: String(raw.slug || id).trim(),
+      title: normalizeDisplayText(rawTitle),
+      category: normalizeDisplayText(String(raw.category || 'Venture')),
+      description: normalizeDisplayText(String(raw.description || '')),
+      url,
+      ctaLabel: normalizeDisplayText(String(raw.cta_label || 'Open Venture')),
+      themeKey,
+      effectiveStatus,
+      launchAt: rawLaunchAt,
+      autoLaunch,
+      customNote: rawNote,
+      sortOrder,
+    });
+  }
+
+  return cards.sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title));
+}

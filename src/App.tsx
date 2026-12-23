@@ -3,8 +3,10 @@ import { ArrowUpRight, Compass, Megaphone, MessageCircle } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
 import {
   normalizeDisplayText,
+  normalizeLaunchHubCards,
   normalizeLiveFeedItems,
   sanitizeBroadcasts,
+  type PublicLaunchHubCard,
   type SkyBroadcastItem,
   type SocialShoutoutItem,
 } from './lib/skyPublicGate';
@@ -16,80 +18,128 @@ import {
   type DeckFilterCategory,
 } from './components/BroadcastDeck';
 import { SocialShoutouts } from './components/SocialShoutouts';
-import { EcosystemBento, type EcosystemVenture } from './components/EcosystemBento';
+import { EcosystemBento } from './components/EcosystemBento';
 
-const ECOSYSTEM_VENTURES: EcosystemVenture[] = [
+const FALLBACK_LAUNCH_HUB_CARDS: PublicLaunchHubCard[] = [
   {
     id: 'dominion-events',
-    name: 'Dominion Events',
-    badge: 'Events',
-    tagline: 'Celebration portals for winter weddings, youth nights & live guest timelines.',
+    slug: 'dominion-events',
+    title: 'Dominion Events',
+    category: 'Events',
+    description: 'Celebration portals for winter weddings, youth nights & live guest timelines.',
     url: 'https://events.hornbillaistudio.in',
     ctaLabel: 'Open Events',
-    accentTheme: 'crimson',
+    themeKey: 'crimson',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 1,
   },
   {
     id: 'tribal-harvest-catering',
-    name: 'Tribal Harvest Catering',
-    badge: 'Culinary',
-    tagline: 'Authentic Naga culinary feasts & group catering across Nagaland.',
+    slug: 'tribal-harvest-catering',
+    title: 'Tribal Harvest Catering',
+    category: 'Culinary',
+    description: 'Authentic Naga culinary feasts & group catering across Nagaland.',
     url: 'https://catering.hornbillaistudio.in',
     ctaLabel: 'Explore Catering',
-    accentTheme: 'magenta',
+    themeKey: 'magenta',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 2,
   },
   {
     id: 'first-pick',
-    name: 'First Pick Cooperative',
-    badge: 'Cooperative',
-    tagline: 'Fresh local produce, cooperative bundles & neighborhood kitchen runs.',
+    slug: 'first-pick',
+    title: 'First Pick Cooperative',
+    category: 'Cooperative',
+    description: 'Fresh local produce, cooperative bundles & neighborhood kitchen runs.',
     url: 'https://firstpick.hornbillaistudio.in',
     ctaLabel: 'Shop First Pick',
-    accentTheme: 'emerald',
+    themeKey: 'emerald',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 3,
   },
   {
     id: 'myshop',
-    name: 'MyShop',
-    badge: 'Commerce',
-    tagline: 'Lightweight WhatsApp mini-shops built for local Nagaland sellers.',
+    slug: 'myshop',
+    title: 'MyShop',
+    category: 'Commerce',
+    description: 'Lightweight WhatsApp mini-shops built for local Nagaland sellers.',
     url: 'https://myshop.hornbillaistudio.in',
     ctaLabel: 'Launch MyShop',
-    accentTheme: 'cyan',
+    themeKey: 'cyan',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 4,
   },
   {
     id: 'hornbill-3d-map',
-    name: 'Hornbill AI 3D Map',
-    badge: 'Discovery',
-    tagline: 'Interactive 3D Nagaland travel, heritage routes & festival discovery.',
+    slug: 'hornbill-3d-map',
+    title: 'Hornbill AI 3D Map',
+    category: 'Discovery',
+    description: 'Interactive 3D Nagaland travel, heritage routes & festival discovery.',
     url: 'https://map.hornbillaistudio.in',
     ctaLabel: 'Open 3D Map',
-    accentTheme: 'violet',
+    themeKey: 'violet',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 5,
   },
   {
     id: 'digital-greetings',
-    name: 'Digital Greetings & Wishes',
-    badge: 'Greetings',
-    tagline: 'Digital greeting cards, live wishes & community celebration moments.',
+    slug: 'digital-greetings',
+    title: 'Digital Greetings & Wishes',
+    category: 'Greetings',
+    description: 'Digital greeting cards, live wishes & community celebration moments.',
     url: 'https://live.hornbillaistudio.in',
     ctaLabel: 'Send Greetings',
-    accentTheme: 'crimson',
+    themeKey: 'crimson',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 6,
   },
   {
     id: 'hornbill-ai-studio',
-    name: 'Hornbill AI Studio',
-    badge: 'Platform',
-    tagline: 'AI tools, public stories & the parent DOMINION ecosystem gateway.',
+    slug: 'hornbill-ai-studio',
+    title: 'Hornbill AI Studio',
+    category: 'Platform',
+    description: 'AI tools, public stories & the parent DOMINION ecosystem gateway.',
     url: 'https://hornbillaistudio.in',
     ctaLabel: 'Visit Studio',
-    accentTheme: 'magenta',
+    themeKey: 'magenta',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 7,
   },
   {
     id: 'feavi-creations',
-    name: 'Feavi Creations',
-    badge: 'Cakes & Gifts',
-    tagline: 'Handcrafted custom theme cakes & curated festive gift hampers.',
+    slug: 'feavi-creations',
+    title: 'Feavi Creations',
+    category: 'Cakes & Gifts',
+    description: 'Handcrafted custom theme cakes & curated festive gift hampers.',
     url: 'https://feavicreations.ai.studio',
     ctaLabel: 'Explore Feavi',
-    accentTheme: 'emerald',
+    themeKey: 'emerald',
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    sortOrder: 8,
   },
 ];
 
@@ -107,6 +157,8 @@ export function App() {
   const [liveHeroBanners, setLiveHeroBanners] = useState<SkyBroadcastItem[]>([]);
   const [liveCampaignCards, setLiveCampaignCards] = useState<SkyBroadcastItem[]>([]);
   const [liveSocialReels, setLiveSocialReels] = useState<SocialShoutoutItem[]>([]);
+  const [launchHubConfigured, setLaunchHubConfigured] = useState(false);
+  const [liveLaunchHubCards, setLiveLaunchHubCards] = useState<PublicLaunchHubCard[]>([]);
 
   const staticBroadcasts = useMemo(
     () => sanitizeBroadcasts(rawBroadcasts as unknown as Record<string, unknown>[]),
@@ -124,13 +176,21 @@ export function App() {
     fetch(feedUrl, { signal: controller.signal, cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!data || !Array.isArray(data.items)) return;
-        const normalized = normalizeLiveFeedItems(data.items as Record<string, unknown>[]);
-        setLiveHeroBanners(normalized.heroBanners);
-        setLiveCampaignCards(normalized.campaignCards);
-        setLiveSocialReels(normalized.socialReels);
-        setLiveFeedMode(true);
-        setActiveSlide(0);
+        if (!data || typeof data !== 'object') return;
+        if (Array.isArray(data.items)) {
+          const normalized = normalizeLiveFeedItems(data.items as Record<string, unknown>[]);
+          setLiveHeroBanners(normalized.heroBanners);
+          setLiveCampaignCards(normalized.campaignCards);
+          setLiveSocialReels(normalized.socialReels);
+          setLiveFeedMode(true);
+          setActiveSlide(0);
+        }
+        if (data.launch_hub_configured === true) {
+          setLiveLaunchHubCards(normalizeLaunchHubCards(data.launch_hub));
+          setLaunchHubConfigured(true);
+        } else {
+          setLaunchHubConfigured(false);
+        }
       })
       .catch(() => {
         // Keep static JSON fallback when VITE_SKY_FEED_URL is unreachable
@@ -147,6 +207,9 @@ export function App() {
 
   const heroBroadcasts = liveFeedMode ? liveHeroBanners : staticBroadcasts;
   const deckBroadcasts = liveFeedMode ? liveCampaignCards : staticBroadcasts;
+  const launchHubVentures = launchHubConfigured
+    ? liveLaunchHubCards
+    : FALLBACK_LAUNCH_HUB_CARDS;
 
   const visibleBroadcasts = useMemo(
     () => deckBroadcasts.filter((item) => matchesDeckFilter(item, selectedCategory)),
@@ -332,8 +395,8 @@ export function App() {
         {/* 3. Warm Glass / Parchment 9:16 Social Shoutouts Strip */}
         <SocialShoutouts liveReels={liveSocialReels} isLiveFeedMode={liveFeedMode} />
 
-        {/* 4. Balanced 8-Card Tribal Harvest & EDEN Launch Hub */}
-        <EcosystemBento ventures={ECOSYSTEM_VENTURES} reducedMotion={reducedMotion} />
+        {/* 4. HQ-Controlled Tribal Harvest & EDEN Launch Hub */}
+        <EcosystemBento ventures={launchHubVentures} reducedMotion={reducedMotion} />
       </main>
 
       {/* Public Footer */}
