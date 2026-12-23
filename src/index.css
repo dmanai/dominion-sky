@@ -99,6 +99,22 @@ body {
   animation: sky-text-reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes sky-hero-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.sky-hero-progress-bar {
+  transform-origin: left center;
+  animation-name: sky-hero-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
 /* 3D Perspective Billboard Stage (GPU-accelerated, lightweight) */
 .sky-billboard-stage {
   perspective: 1200px;
@@ -181,7 +197,8 @@ body {
     scroll-behavior: auto;
   }
   .sky-marquee-track,
-  .sky-text-reveal {
+  .sky-text-reveal,
+  .sky-hero-progress-bar {
     animation: none !important;
   }
   .sky-billboard-panel,

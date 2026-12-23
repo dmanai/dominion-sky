@@ -2,10 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Compass, Megaphone, MessageCircle } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
 import {
+  HERO_DEFAULT_INTERVAL_MS,
+  broadcastsToHeroSlides,
+  clampHeroIntervalMs,
   normalizeDisplayText,
+  normalizeHeroBanners,
   normalizeLaunchHubCards,
   normalizeLiveFeedItems,
   sanitizeBroadcasts,
+  type PublicHeroBannerSlide,
   type PublicLaunchHubCard,
   type SkyBroadcastItem,
   type SocialShoutoutItem,
@@ -149,14 +154,15 @@ const SHARE_SKY_WHATSAPP_URL = `https://wa.me/?text=${encodeURIComponent(
 
 export function App() {
   const [selectedCategory, setSelectedCategory] = useState<DeckFilterCategory>('All');
-  const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
   const [pageScrollProgress, setPageScrollProgress] = useState(0);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [liveFeedMode, setLiveFeedMode] = useState(false);
   const [liveHeroBanners, setLiveHeroBanners] = useState<SkyBroadcastItem[]>([]);
   const [liveCampaignCards, setLiveCampaignCards] = useState<SkyBroadcastItem[]>([]);
   const [liveSocialReels, setLiveSocialReels] = useState<SocialShoutoutItem[]>([]);
+  const [heroBannersConfigured, setHeroBannersConfigured] = useState(false);
+  const [liveUnifiedHeroSlides, setLiveUnifiedHeroSlides] = useState<PublicHeroBannerSlide[]>([]);
+  const [heroIntervalMs, setHeroIntervalMs] = useState<number>(HERO_DEFAULT_INTERVAL_MS);
   const [launchHubConfigured, setLaunchHubConfigured] = useState(false);
   const [liveLaunchHubCards, setLiveLaunchHubCards] = useState<PublicLaunchHubCard[]>([]);
 
@@ -183,7 +189,13 @@ export function App() {
           setLiveCampaignCards(normalized.campaignCards);
           setLiveSocialReels(normalized.socialReels);
           setLiveFeedMode(true);
-          setActiveSlide(0);
+        }
+        if (data.hero_banners_configured === true) {
+          setLiveUnifiedHeroSlides(normalizeHeroBanners(data.hero_banners));
+          setHeroIntervalMs(clampHeroIntervalMs(data.hero_interval_ms));
+          setHeroBannersConfigured(true);
+        } else {
+          setHeroBannersConfigured(false);
         }
         if (data.launch_hub_configured === true) {
           setLiveLaunchHubCards(normalizeLaunchHubCards(data.launch_hub));
@@ -205,8 +217,15 @@ export function App() {
     };
   }, []);
 
-  const heroBroadcasts = liveFeedMode ? liveHeroBanners : staticBroadcasts;
+  const legacyHeroBroadcasts = liveFeedMode ? liveHeroBanners : staticBroadcasts;
   const deckBroadcasts = liveFeedMode ? liveCampaignCards : staticBroadcasts;
+  const heroSlides = useMemo(
+    () =>
+      heroBannersConfigured
+        ? liveUnifiedHeroSlides
+        : broadcastsToHeroSlides(legacyHeroBroadcasts),
+    [heroBannersConfigured, liveUnifiedHeroSlides, legacyHeroBroadcasts]
+  );
   const launchHubVentures = launchHubConfigured
     ? liveLaunchHubCards
     : FALLBACK_LAUNCH_HUB_CARDS;
@@ -253,30 +272,8 @@ export function App() {
     };
   }, []);
 
-  useEffect(() => {
-    if (isPaused || heroBroadcasts.length <= 1) return;
-    const timer = window.setInterval(() => {
-      setActiveSlide((prev) => (prev + 1) % heroBroadcasts.length);
-    }, 6000);
-    return () => window.clearInterval(timer);
-  }, [isPaused, heroBroadcasts.length]);
-
-  const currentSlide = heroBroadcasts[activeSlide] || heroBroadcasts[0];
-  const currentTheme = currentSlide
-    ? resolveSkyTheme(currentSlide.division, currentSlide.accentTheme)
-    : resolveSkyTheme('First Pick Cooperative', 'emerald');
-
-  const goPrev = () => {
-    if (heroBroadcasts.length === 0) return;
-    setActiveSlide((prev) => (prev - 1 + heroBroadcasts.length) % heroBroadcasts.length);
-  };
-
-  const goNext = () => {
-    if (heroBroadcasts.length === 0) return;
-    setActiveSlide((prev) => (prev + 1) % heroBroadcasts.length);
-  };
-
-  const marqueeItems = heroBroadcasts.length > 0 ? heroBroadcasts : deckBroadcasts;
+  const marqueeItems =
+    legacyHeroBroadcasts.length > 0 ? legacyHeroBroadcasts : deckBroadcasts;
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] overflow-x-clip not-italic">
@@ -371,16 +368,11 @@ export function App() {
       </header>
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
-        {/* 1. 3D Perspective Editorial Hero Billboard */}
+        {/* 1. Unified 10-Slot Horizontal Hero Banner Carousel */}
         <BillboardHero
-          broadcasts={heroBroadcasts}
-          activeSlide={activeSlide}
-          isPaused={isPaused}
-          currentTheme={currentTheme}
-          onTogglePause={() => setIsPaused((p) => !p)}
-          onPrev={goPrev}
-          onNext={goNext}
-          onSelectSlide={setActiveSlide}
+          slides={heroSlides}
+          intervalMs={heroIntervalMs}
+          reducedMotion={reducedMotion}
         />
 
         {/* 2. Horizontal 3D Coverflow Campaign Deck */}

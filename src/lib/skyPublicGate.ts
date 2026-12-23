@@ -476,3 +476,178 @@ export function normalizeLaunchHubCards(rawItems: unknown): PublicLaunchHubCard[
 
   return cards.sort((a, b) => a.sortOrder - b.sortOrder || a.title.localeCompare(b.title));
 }
+
+export const HERO_DEFAULT_INTERVAL_MS = 5000;
+export const HERO_MAX_SLOTS = 10;
+
+export interface PublicHeroBannerSlide {
+  id: string;
+  sourceType: string;
+  title: string;
+  category: string;
+  subtitle: string;
+  url: string;
+  ctaLabel: string;
+  themeKey: SkyAccentTheme;
+  mediaUrl: string | null;
+  effectiveStatus: LaunchHubStatus;
+  launchAt: string | null;
+  autoLaunch: boolean;
+  customNote: string | null;
+  heroOrder: number;
+  isSponsored: boolean;
+  publishedLabel: string;
+}
+
+export function clampHeroIntervalMs(raw: unknown): number {
+  const n = Number(raw);
+  if (!Number.isFinite(n) || n <= 0) return HERO_DEFAULT_INTERVAL_MS;
+  return Math.max(3000, Math.min(15000, Math.round(n)));
+}
+
+/**
+ * Normalizes and filters HQ-controlled unified `hero_banners` slides from VITE_SKY_FEED_URL:
+ * - Enforces HTTPS, non-HQ host, non-admin path, and Thrift & Credit blocklist
+ * - Normalizes "COMMING SOON" -> "COMING SOON"
+ * - Omits `hidden` and `paused` with `show_when_paused === false`
+ * - Sorts ascending by `hero_order`, strictly capped at 10 slots
+ */
+export function normalizeHeroBanners(rawItems: unknown): PublicHeroBannerSlide[] {
+  if (!Array.isArray(rawItems)) return [];
+
+  const nowMs = Date.now();
+  const slides: PublicHeroBannerSlide[] = [];
+
+  for (const entry of rawItems) {
+    if (!entry || typeof entry !== 'object') continue;
+    const raw = entry as Record<string, unknown>;
+
+    const id = String(raw.id || '').trim();
+    const rawTitle = String(raw.title || '').trim();
+    const url = String(raw.url || raw.cta_url || raw.destination_url || '').trim();
+    if (!id || !rawTitle || !isSafePublicHubUrl(url)) continue;
+
+    const rawSubtitle = String(raw.subtitle || raw.description || '').trim();
+    const rawCategory = String(raw.category || 'Broadcast').trim();
+    const rawCtaLabel = String(raw.cta_label || 'Learn More').trim();
+    const rawNote =
+      typeof raw.custom_note === 'string' && raw.custom_note.trim().length > 0
+        ? raw.custom_note.trim()
+        : null;
+
+    if (
+      isBlockedPublicEntry(
+        id,
+        raw.source_type,
+        rawTitle,
+        rawCategory,
+        rawSubtitle,
+        rawCtaLabel,
+        rawNote,
+        url
+      )
+    ) {
+      continue;
+    }
+
+    const hubStatus = String(raw.hub_status || raw.status || 'live').trim().toLowerCase();
+    if (hubStatus === 'hidden') continue;
+
+    const showWhenPaused = raw.show_when_paused !== false;
+    if (hubStatus === 'paused' && raw.show_when_paused === false) continue;
+
+    const autoLaunch = raw.auto_launch === true;
+    const rawLaunchAt =
+      typeof raw.launch_at === 'string' && raw.launch_at.trim().length > 0
+        ? raw.launch_at.trim()
+        : null;
+    const launchAtMs = rawLaunchAt ? Date.parse(rawLaunchAt) : Number.NaN;
+
+    const rawEffective = String(raw.effective_status || '').trim().toLowerCase();
+    if (rawEffective === 'hidden') continue;
+
+    let effectiveStatus: LaunchHubStatus | null = null;
+    if (rawEffective === 'live' || rawEffective === 'coming_soon' || rawEffective === 'paused') {
+      effectiveStatus = rawEffective;
+    } else if (hubStatus === 'coming_soon') {
+      effectiveStatus =
+        autoLaunch && !Number.isNaN(launchAtMs) && launchAtMs <= nowMs ? 'live' : 'coming_soon';
+    } else if (hubStatus === 'paused') {
+      effectiveStatus = 'paused';
+    } else if (hubStatus === 'live') {
+      effectiveStatus = 'live';
+    }
+
+    if (!effectiveStatus) continue;
+    if (effectiveStatus === 'paused' && !showWhenPaused) continue;
+
+    const rawTheme = String(raw.theme_key || raw.accent_theme || '')
+      .trim()
+      .toLowerCase() as SkyAccentTheme;
+    const themeKey: SkyAccentTheme = VALID_THEME_KEYS.has(rawTheme) ? rawTheme : 'emerald';
+
+    const orderVal = Number(raw.hero_order ?? raw.sort_order);
+    const heroOrder = Number.isFinite(orderVal) ? orderVal : 999;
+
+    const mediaUrl = isSafeMediaUrl(raw.media_url) ? raw.media_url.trim() : null;
+    const isSponsored =
+      raw.is_sponsored === true || String(raw.ad_type || '').toLowerCase() === 'paid_ad';
+
+    slides.push({
+      id,
+      sourceType: String(raw.source_type || 'campaign').trim(),
+      title: normalizeDisplayText(rawTitle),
+      category: normalizeDisplayText(rawCategory),
+      subtitle: normalizeDisplayText(rawSubtitle),
+      url,
+      ctaLabel: normalizeDisplayText(rawCtaLabel),
+      themeKey,
+      mediaUrl,
+      effectiveStatus,
+      launchAt: rawLaunchAt,
+      autoLaunch,
+      customNote: rawNote ? normalizeDisplayText(rawNote) : null,
+      heroOrder,
+      isSponsored,
+      publishedLabel: normalizeDisplayText(String(raw.published_label || 'Live Now')),
+    });
+  }
+
+  return slides
+    .sort((a, b) => a.heroOrder - b.heroOrder || a.title.localeCompare(b.title))
+    .slice(0, HERO_MAX_SLOTS);
+}
+
+const DIVISION_DEFAULT_THEME: Record<string, SkyAccentTheme> = {
+  'Tribal Harvest Catering': 'crimson',
+  'Feavi Creations': 'magenta',
+  'Dominion Events': 'crimson',
+  'First Pick Cooperative': 'emerald',
+  'Hornbill AI 3D Map': 'violet',
+  MyShop: 'cyan',
+};
+
+/**
+ * Converts legacy hero broadcast items (from data.items or static broadcasts.json)
+ * into PublicHeroBannerSlide entries when `hero_banners_configured` is false/missing.
+ */
+export function broadcastsToHeroSlides(items: SkyBroadcastItem[]): PublicHeroBannerSlide[] {
+  return items.slice(0, HERO_MAX_SLOTS).map((item, idx) => ({
+    id: item.id,
+    sourceType: 'legacy_broadcast',
+    title: normalizeDisplayText(item.heroHeadline || item.title),
+    category: normalizeDisplayText(item.division || item.category),
+    subtitle: normalizeDisplayText(item.heroHighlight || item.summary),
+    url: item.ctaUrl,
+    ctaLabel: normalizeDisplayText(item.ctaLabel || 'Learn More'),
+    themeKey: item.accentTheme || DIVISION_DEFAULT_THEME[item.division] || 'emerald',
+    mediaUrl: item.mediaUrl || null,
+    effectiveStatus: 'live',
+    launchAt: null,
+    autoLaunch: false,
+    customNote: null,
+    heroOrder: idx + 1,
+    isSponsored: Boolean(item.isSponsored),
+    publishedLabel: normalizeDisplayText(item.publishedAt || 'Live Now'),
+  }));
+}
