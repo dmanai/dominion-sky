@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --sky-obsidian: #070B14;
-  --sky-surface: rgba(15, 23, 42, 0.72);
-  --sky-ink: #F8FAFC;
-  --sky-muted: #94A3B8;
+  --sky-bg: #FAF7F2;
+  --sky-bg-alt: #FAF6F0;
+  --sky-cream: #F3ECE1;
+  --sky-card: #FFFDF9;
+  --sky-border: #E7E0D5;
+  --sky-ink: #1C1917;
+  --sky-ink-warm: #2C221E;
+  --sky-muted: #4A3B31;
   --font-billboard: 'Oswald', system-ui, -apple-system, sans-serif;
   --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
@@ -12,7 +16,7 @@
 }
 
 html {
-  background-color: var(--sky-obsidian);
+  background-color: var(--sky-bg);
   color: var(--sky-ink);
   font-family: var(--font-sans);
   scroll-behavior: smooth;
@@ -20,20 +24,21 @@ html {
 }
 
 body {
-  background-color: var(--sky-obsidian);
+  background-color: var(--sky-bg);
   color: var(--sky-ink);
   overflow-x: clip;
+  font-style: normal;
 }
 
 .font-billboard {
   font-family: var(--font-billboard);
-  line-height: 1.05;
+  line-height: 1.08;
   letter-spacing: 0.01em;
 }
 
 .font-display {
   font-family: var(--font-display);
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
 }
 
 .font-mono {
@@ -41,49 +46,22 @@ body {
 }
 
 ::selection {
-  background-color: rgba(34, 211, 238, 0.28);
-  color: #FFFFFF;
+  background-color: rgba(15, 118, 110, 0.18);
+  color: #1C1917;
 }
 
 :focus-visible {
-  outline: 2px solid #22D3EE;
+  outline: 2px solid #0F766E;
   outline-offset: 2px;
 }
 
-/* 1. Animated Aurora Backdrop */
-@keyframes sky-aurora-drift-a {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(4%, 3%, 0) scale(1.06);
-  }
+/* Warm Editorial Subtle Paper Grain */
+.sky-paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.022;
 }
 
-@keyframes sky-aurora-drift-b {
-  0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-4%, -3%, 0) scale(1.08);
-  }
-}
-
-.sky-aurora-pool-a {
-  animation: sky-aurora-drift-a 22s ease-in-out infinite;
-}
-
-.sky-aurora-pool-b {
-  animation: sky-aurora-drift-b 26s ease-in-out infinite;
-}
-
-/* 3% CSS Film Grain Overlay */
-.sky-film-grain {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
-  opacity: 0.03;
-}
-
-/* 2. Seamless Infinite LED Text Marquee */
+/* Single-line Announcement Ticker */
 @keyframes sky-marquee-scroll {
   0% {
     transform: translate3d(0, 0, 0);
@@ -96,7 +74,7 @@ body {
 .sky-marquee-track {
   display: flex;
   width: max-content;
-  animation: sky-marquee-scroll 38s linear infinite;
+  animation: sky-marquee-scroll 40s linear infinite;
 }
 
 .sky-marquee-wrap:hover .sky-marquee-track,
@@ -105,11 +83,11 @@ body {
   animation-play-state: paused;
 }
 
-/* Masked Text Reveal for Billboard Headlines */
+/* Subtle Text Entrance for Active Hero Slide */
 @keyframes sky-text-reveal {
   0% {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
@@ -118,60 +96,34 @@ body {
 }
 
 .sky-text-reveal {
-  animation: sky-text-reveal 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sky-text-reveal 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* 3. 3D Perspective Billboard Hero Stage */
+/* 3D Perspective Billboard Stage (GPU-accelerated, lightweight) */
 .sky-billboard-stage {
   perspective: 1200px;
 }
 
-@keyframes sky-billboard-float {
-  0%, 100% {
-    transform: rotateX(1deg) rotateY(-1deg) translateY(0px);
-  }
-  50% {
-    transform: rotateX(-1deg) rotateY(1deg) translateY(-4px);
-  }
-}
-
 .sky-billboard-panel {
   transform-style: preserve-3d;
-  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 350ms ease;
-  box-shadow:
-    0 32px 64px -18px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.14);
+  will-change: transform;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
 }
 
 .sky-specular-rim {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.15) 18%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(255, 255, 255, 0.15) 82%,
+    rgba(255, 255, 255, 0.65) 22%,
+    rgba(255, 255, 255, 0.98) 50%,
+    rgba(255, 255, 255, 0.65) 78%,
     transparent 100%
   );
 }
 
-.sky-layer-scene,
-.sky-layer-mid,
-.sky-layer-near {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: none) and (pointer: coarse) {
-  .sky-billboard-panel {
-    animation: sky-billboard-float 7s ease-in-out infinite;
-  }
-}
-
-/* Tactile Spring / Magnetic CTA */
-.sky-magnetic-btn {
-  transition: transform 260ms cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 240ms ease, background-color 200ms ease;
-}
-
-/* 4. Horizontal Scroll-Snap Coverflow & Reel Strips */
+/* Scroll-Snap Coverflow & Reel Strips */
 .sky-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -188,32 +140,31 @@ body {
 .sky-coverflow-card {
   transform-style: preserve-3d;
   transition:
-    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 360ms ease,
-    filter 360ms ease,
-    box-shadow 360ms ease;
+    transform 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease,
+    box-shadow 320ms ease;
 }
 
-/* 5. 9:16 Glassmorphism Reel Card Hover Lift */
+/* 9:16 Warm Glass / Parchment Reel Card */
 .sky-reel-card {
   transition:
-    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 280ms ease,
-    border-color 280ms ease;
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease,
+    border-color 260ms ease;
 }
 
 .sky-reel-card:hover {
-  transform: translateY(-4px);
+  transform: translate3d(0, -4px, 0);
 }
 
-/* 6. Asymmetric Bento Tile Hover Lift & Staggered Scroll Reveal */
+/* Equal-height 3D-Tilt Launch Hub Card */
 .sky-bento-tile {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 14px, 0);
   transition:
-    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 300ms ease;
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms ease;
 }
 
 .sky-bento-tile[data-revealed="true"] {
@@ -229,17 +180,11 @@ body {
   html {
     scroll-behavior: auto;
   }
-  .sky-aurora-pool-a,
-  .sky-aurora-pool-b,
   .sky-marquee-track,
-  .sky-billboard-panel,
   .sky-text-reveal {
     animation: none !important;
   }
-  .sky-layer-scene,
-  .sky-layer-mid,
-  .sky-layer-near,
-  .sky-magnetic-btn,
+  .sky-billboard-panel,
   .sky-coverflow-card,
   .sky-reel-card,
   .sky-bento-tile {

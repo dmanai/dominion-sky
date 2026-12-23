@@ -2,157 +2,103 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Compass, Megaphone, MessageCircle } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
 import {
+  normalizeDisplayText,
   normalizeLiveFeedItems,
   sanitizeBroadcasts,
-  type SkyAccentTheme,
   type SkyBroadcastItem,
   type SocialShoutoutItem,
 } from './lib/skyPublicGate';
-import { BillboardHero, type VentureTheme } from './components/BillboardHero';
-import { BroadcastDeck } from './components/BroadcastDeck';
+import { resolveSkyTheme } from './lib/skyTheme';
+import { BillboardHero } from './components/BillboardHero';
+import {
+  BroadcastDeck,
+  matchesDeckFilter,
+  type DeckFilterCategory,
+} from './components/BroadcastDeck';
 import { SocialShoutouts } from './components/SocialShoutouts';
 import { EcosystemBento, type EcosystemVenture } from './components/EcosystemBento';
 
-const VENTURE_THEMES: Record<string, VentureTheme> = {
-  'Tribal Harvest Catering': {
-    accentHex: '#E11D48',
-    secondaryHex: '#F59E0B',
-    glowRgba: 'rgba(225, 29, 72, 0.36)',
-    gradient: 'linear-gradient(135deg, #BE123C 0%, #B45309 100%)',
-    pillText: '#F59E0B',
-  },
-  'Feavi Creations': {
-    accentHex: '#8B5CF6',
-    secondaryHex: '#C084FC',
-    glowRgba: 'rgba(139, 92, 246, 0.38)',
-    gradient: 'linear-gradient(135deg, #6D28D9 0%, #9D174D 100%)',
-    pillText: '#C084FC',
-  },
-  'Dominion Events': {
-    accentHex: '#D97706',
-    secondaryHex: '#FBBF24',
-    glowRgba: 'rgba(245, 158, 11, 0.34)',
-    gradient: 'linear-gradient(135deg, #B45309 0%, #4338CA 100%)',
-    pillText: '#FBBF24',
-  },
-  'First Pick Cooperative': {
-    accentHex: '#059669',
-    secondaryHex: '#34D399',
-    glowRgba: 'rgba(16, 185, 129, 0.36)',
-    gradient: 'linear-gradient(135deg, #047857 0%, #B45309 100%)',
-    pillText: '#34D399',
-  },
-  'Thrift & Credit': {
-    accentHex: '#0D9488',
-    secondaryHex: '#2DD4BF',
-    glowRgba: 'rgba(20, 184, 166, 0.34)',
-    gradient: 'linear-gradient(135deg, #0F766E 0%, #1E3A8A 100%)',
-    pillText: '#2DD4BF',
-  },
-  'Hornbill AI 3D Map': {
-    accentHex: '#0284C7',
-    secondaryHex: '#22D3EE',
-    glowRgba: 'rgba(6, 182, 212, 0.38)',
-    gradient: 'linear-gradient(135deg, #0369A1 0%, #1E1B4B 100%)',
-    pillText: '#22D3EE',
-  },
-};
-
-const DEFAULT_THEME: VentureTheme = {
-  accentHex: '#0284C7',
-  secondaryHex: '#22D3EE',
-  glowRgba: 'rgba(34, 211, 238, 0.32)',
-  gradient: 'linear-gradient(135deg, #0F172A 0%, #1E1B4B 100%)',
-  pillText: '#22D3EE',
-};
-
-const ACCENT_THEME_MAP: Record<SkyAccentTheme, VentureTheme> = {
-  cyan: VENTURE_THEMES['Hornbill AI 3D Map'],
-  magenta: {
-    accentHex: '#DB2777',
-    secondaryHex: '#FF007A',
-    glowRgba: 'rgba(255, 0, 122, 0.36)',
-    gradient: 'linear-gradient(135deg, #9D174D 0%, #311042 100%)',
-    pillText: '#FF007A',
-  },
-  emerald: VENTURE_THEMES['First Pick Cooperative'],
-  crimson: VENTURE_THEMES['Tribal Harvest Catering'],
-  violet: VENTURE_THEMES['Feavi Creations'],
-};
-
-function getVentureTheme(name: string, accentTheme?: SkyAccentTheme): VentureTheme {
-  if (accentTheme && ACCENT_THEME_MAP[accentTheme]) {
-    return ACCENT_THEME_MAP[accentTheme];
-  }
-  return VENTURE_THEMES[name] || DEFAULT_THEME;
-}
-
 const ECOSYSTEM_VENTURES: EcosystemVenture[] = [
   {
-    id: 'events',
+    id: 'dominion-events',
     name: 'Dominion Events',
-    tagline:
-      'Dedicated celebration portals for winter weddings, youth fellowship nights, and New Year community gatherings across Nagaland.',
+    badge: 'Events',
+    tagline: 'Celebration portals for winter weddings, youth nights & live guest timelines.',
     url: 'https://events.hornbillaistudio.in',
-    badge: 'Celebrations & Portals',
-    spanClass: 'lg:col-span-4',
-    featured: true,
+    ctaLabel: 'Open Events',
+    accentTheme: 'crimson',
   },
   {
-    id: 'catering',
+    id: 'tribal-harvest-catering',
     name: 'Tribal Harvest Catering',
-    tagline: 'Authentic Naga feast menus for winter weddings & fellowships.',
+    badge: 'Culinary',
+    tagline: 'Authentic Naga culinary feasts & group catering across Nagaland.',
     url: 'https://catering.hornbillaistudio.in',
-    badge: 'Culinary & Feasts',
-    spanClass: 'lg:col-span-2',
+    ctaLabel: 'Explore Catering',
+    accentTheme: 'magenta',
   },
   {
-    id: 'firstpick',
+    id: 'first-pick',
     name: 'First Pick Cooperative',
-    tagline:
-      'Fresh local produce and neighborhood kitchen essentials for home BBQ, momo, chow, and sticky roti runs.',
+    badge: 'Cooperative',
+    tagline: 'Fresh local produce, cooperative bundles & neighborhood kitchen runs.',
     url: 'https://firstpick.hornbillaistudio.in',
-    badge: 'Fresh Produce',
-    spanClass: 'lg:col-span-3',
+    ctaLabel: 'Shop First Pick',
+    accentTheme: 'emerald',
   },
   {
-    id: 'feavi',
-    name: 'Feavi Creations',
-    tagline:
-      'Handcrafted December custom theme cakes and curated gift hampers for teams, churches, and families.',
-    url: 'https://feavicreations.ai.studio',
-    badge: 'Cakes & Creations',
-    spanClass: 'lg:col-span-3',
+    id: 'myshop',
+    name: 'MyShop',
+    badge: 'Commerce',
+    tagline: 'Lightweight WhatsApp mini-shops built for local Nagaland sellers.',
+    url: 'https://myshop.hornbillaistudio.in',
+    ctaLabel: 'Launch MyShop',
+    accentTheme: 'cyan',
   },
   {
-    id: 'tc',
-    name: 'Thrift & Credit',
-    tagline: 'Trusted community member & cooperative portal.',
-    url: 'https://tc.hornbillaistudio.in',
-    badge: 'Cooperative Portal',
-    spanClass: 'lg:col-span-2',
-  },
-  {
-    id: 'map',
+    id: 'hornbill-3d-map',
     name: 'Hornbill AI 3D Map',
-    tagline:
-      'Interactive 3D Nagaland discovery map highlighting Hornbill Festival 2026 routes, heritage landmarks, and regional travel.',
+    badge: 'Discovery',
+    tagline: 'Interactive 3D Nagaland travel, heritage routes & festival discovery.',
     url: 'https://map.hornbillaistudio.in',
-    badge: 'Ecosystem 3D Map',
-    spanClass: 'lg:col-span-4',
-    featured: true,
+    ctaLabel: 'Open 3D Map',
+    accentTheme: 'violet',
+  },
+  {
+    id: 'digital-greetings',
+    name: 'Digital Greetings & Wishes',
+    badge: 'Greetings',
+    tagline: 'Digital greeting cards, live wishes & community celebration moments.',
+    url: 'https://live.hornbillaistudio.in',
+    ctaLabel: 'Send Greetings',
+    accentTheme: 'crimson',
+  },
+  {
+    id: 'hornbill-ai-studio',
+    name: 'Hornbill AI Studio',
+    badge: 'Platform',
+    tagline: 'AI tools, public stories & the parent DOMINION ecosystem gateway.',
+    url: 'https://hornbillaistudio.in',
+    ctaLabel: 'Visit Studio',
+    accentTheme: 'magenta',
+  },
+  {
+    id: 'feavi-creations',
+    name: 'Feavi Creations',
+    badge: 'Cakes & Gifts',
+    tagline: 'Handcrafted custom theme cakes & curated festive gift hampers.',
+    url: 'https://feavicreations.ai.studio',
+    ctaLabel: 'Explore Feavi',
+    accentTheme: 'emerald',
   },
 ];
 
-const CATEGORIES: Array<'All' | SkyBroadcastItem['category']> = [
-  'All',
-  'Broadcast',
-  'Campaign',
-  'Ecosystem',
-];
+const SHARE_SKY_WHATSAPP_URL = `https://wa.me/?text=${encodeURIComponent(
+  'DOMINION SKY - Nagaland Digital Showcase\nExplore events, Naga feast catering, fresh local produce, MyShop, custom cakes, digital greetings, and the 3D Map.\n\nVisit: https://sky.hornbillaistudio.in'
+)}`;
 
 export function App() {
-  const [selectedCategory, setSelectedCategory] = useState<'All' | SkyBroadcastItem['category']>('All');
+  const [selectedCategory, setSelectedCategory] = useState<DeckFilterCategory>('All');
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const [pageScrollProgress, setPageScrollProgress] = useState(0);
@@ -167,6 +113,7 @@ export function App() {
     []
   );
 
+  // Live feed consumer preserved from commit 5cf804a (reads VITE_SKY_FEED_URL at build/runtime)
   useEffect(() => {
     const feedUrl = String(import.meta.env.VITE_SKY_FEED_URL || '').trim();
     if (!feedUrl) return;
@@ -201,10 +148,10 @@ export function App() {
   const heroBroadcasts = liveFeedMode ? liveHeroBanners : staticBroadcasts;
   const deckBroadcasts = liveFeedMode ? liveCampaignCards : staticBroadcasts;
 
-  const visibleBroadcasts = useMemo(() => {
-    if (selectedCategory === 'All') return deckBroadcasts;
-    return deckBroadcasts.filter((item) => item.category === selectedCategory);
-  }, [deckBroadcasts, selectedCategory]);
+  const visibleBroadcasts = useMemo(
+    () => deckBroadcasts.filter((item) => matchesDeckFilter(item, selectedCategory)),
+    [deckBroadcasts, selectedCategory]
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -230,9 +177,7 @@ export function App() {
     };
 
     const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateProgress);
-      }
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
     };
 
     updateProgress();
@@ -255,8 +200,8 @@ export function App() {
 
   const currentSlide = heroBroadcasts[activeSlide] || heroBroadcasts[0];
   const currentTheme = currentSlide
-    ? getVentureTheme(currentSlide.division, currentSlide.accentTheme)
-    : DEFAULT_THEME;
+    ? resolveSkyTheme(currentSlide.division, currentSlide.accentTheme)
+    : resolveSkyTheme('First Pick Cooperative', 'emerald');
 
   const goPrev = () => {
     if (heroBroadcasts.length === 0) return;
@@ -271,14 +216,14 @@ export function App() {
   const marqueeItems = heroBroadcasts.length > 0 ? heroBroadcasts : deckBroadcasts;
 
   return (
-    <div className="relative min-h-screen flex flex-col bg-[#070B14] text-[#F8FAFC] overflow-x-clip">
-      {/* Top Luminous Gradient Scroll Progress Bar */}
+    <div className="relative min-h-screen flex flex-col bg-[#FAF7F2] text-[#1C1917] overflow-x-clip not-italic">
+      {/* Subtle Top Reading Progress Bar */}
       <div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-white/5 pointer-events-none"
+        className="fixed top-0 left-0 right-0 h-[3px] z-50 bg-[#E7E0D5]/60 pointer-events-none"
       >
         <div
-          className="h-full origin-left bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 shadow-[0_0_12px_rgba(34,211,238,0.75)]"
+          className="h-full origin-left bg-gradient-to-r from-[#0F766E] via-[#15803D] to-[#B45309]"
           style={{
             transform: `scaleX(${pageScrollProgress})`,
             transition: reducedMotion ? 'none' : 'transform 90ms linear',
@@ -286,117 +231,84 @@ export function App() {
         />
       </div>
 
-      {/* Animated Obsidian Sky Aurora Backdrop */}
+      {/* Subtle Warm Paper Grain */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 -z-20 overflow-hidden"
-      >
-        <div
-          className="sky-aurora-pool-a absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full blur-[130px] opacity-35"
-          style={{ background: 'radial-gradient(circle, #312E81 0%, transparent 70%)' }}
-        />
-        <div
-          className="sky-aurora-pool-b absolute top-1/4 -right-32 w-[540px] h-[540px] rounded-full blur-[130px] opacity-30"
-          style={{ background: 'radial-gradient(circle, #0E7490 0%, transparent 70%)' }}
-        />
-        <div
-          className="sky-aurora-pool-a absolute bottom-0 left-1/4 w-[520px] h-[520px] rounded-full blur-[140px] opacity-25"
-          style={{ background: 'radial-gradient(circle, #065F46 0%, transparent 70%)' }}
-        />
-        <div
-          className="sky-aurora-pool-b absolute -bottom-32 right-1/5 w-[460px] h-[460px] rounded-full blur-[140px] opacity-20"
-          style={{ background: 'radial-gradient(circle, #B45309 0%, transparent 70%)' }}
-        />
-      </div>
-
-      {/* 3% CSS Film Grain Overlay */}
-      <div
-        aria-hidden="true"
-        className="sky-film-grain pointer-events-none fixed inset-0 -z-10"
+        className="sky-paper-grain pointer-events-none fixed inset-0 -z-10"
       />
 
-      {/* 1. Seamless Infinite LED Text Marquee Ribbon */}
+      {/* Single-Line Announcement Ticker */}
       {marqueeItems.length > 0 && (
         <div
-          className="sky-marquee-wrap overflow-hidden bg-[#050811]/95 border-b border-white/10 backdrop-blur-md"
+          className="sky-marquee-wrap overflow-hidden bg-[#2C221E] border-b border-[#3D2314]"
           aria-label="Live Broadcast Ticker"
         >
-          <div className="sky-marquee-track py-2.5 text-xs font-semibold tracking-wide">
-            {[...marqueeItems, ...marqueeItems].map((item, idx) => {
-              const theme = getVentureTheme(item.division, item.accentTheme);
-              return (
-                <a
-                  key={`${item.id}-${idx}`}
-                  href={item.ctaUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-6 text-slate-200 hover:text-white transition whitespace-nowrap"
-                >
-                  <span
-                    className="inline-block w-2 h-2 rounded-full shrink-0"
-                    style={{
-                      backgroundColor: theme.secondaryHex,
-                      boxShadow: `0 0 8px ${theme.secondaryHex}`,
-                    }}
-                  />
-                  <span
-                    className="font-mono font-semibold uppercase tracking-wider"
-                    style={{ color: theme.secondaryHex }}
-                  >
-                    {item.division}
-                  </span>
-                  <span>{item.heroHeadline || item.title}</span>
-                  <span className="text-cyan-400/70">✦</span>
-                </a>
-              );
-            })}
+          <div className="sky-marquee-track py-2.5 text-sm font-semibold tracking-wide not-italic">
+            {[...marqueeItems, ...marqueeItems].map((item, idx) => (
+              <a
+                key={`${item.id}-${idx}`}
+                href={item.ctaUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2.5 px-6 text-[#FAF7F2] hover:text-white transition-colors whitespace-nowrap"
+              >
+                <span className="font-mono font-semibold uppercase tracking-wider text-[#E7C98F]">
+                  {normalizeDisplayText(item.division)}
+                </span>
+                <span>{normalizeDisplayText(item.heroHeadline || item.title)}</span>
+                <span aria-hidden="true" className="text-[#B8965A]">
+                  /
+                </span>
+              </a>
+            ))}
           </div>
         </div>
       )}
 
       {/* Parent Gateway Strip */}
-      <div className="bg-slate-950/70 border-b border-white/10 backdrop-blur-md">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="font-semibold text-slate-300">
-            DOMINION SKY · Official Broadcast, Campaigns &amp; Ecosystem Growth Hub
+      <div className="bg-[#F3ECE1] border-b border-[#E7E0D5]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm font-semibold text-[#2C221E]">
+            DOMINION SKY — Public Broadcast &amp; Ecosystem Showcase
           </span>
           <a
             href="https://hornbillaistudio.in"
             target="_blank"
             rel="noopener noreferrer"
-            className="min-h-[48px] inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-bold text-white transition"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#FAF7F2] hover:bg-[#FFFDF9] border border-[#D8CBB8] text-sm font-bold text-[#1C1917] not-italic transition-colors"
           >
-            <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400" />
+            <span>Hornbill AI Studio</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0 text-[#0F766E]" />
           </a>
         </div>
       </div>
 
-      {/* Main Header */}
-      <header className="relative border-b border-white/10 bg-[#070B14]/60 backdrop-blur-xl">
+      {/* Editorial Header */}
+      <header className="border-b border-[#E7E0D5] bg-[#FAF6F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-2 max-w-2xl">
-            <div className="font-mono inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-cyan-400/30 text-xs font-semibold tracking-wider uppercase text-cyan-300">
-              <Compass className="w-3.5 h-3.5 text-cyan-400" />
+            <div className="font-mono inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#D8CBB8] text-sm font-semibold text-[#3D2314]">
+              <Compass className="w-4 h-4 text-[#0F766E] shrink-0" />
               <span>sky.hornbillaistudio.in</span>
             </div>
-            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-200 to-amber-200 bg-clip-text text-transparent">
+            <h1 className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-[#1C1917] not-italic">
               DOMINION SKY
             </h1>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Illuminated 3D Digital Billboard &amp; Ecosystem Growth Hub — featuring seasonal
-              campaigns and direct gateways to every public DOMINION venture.
+            <p className="text-base sm:text-lg text-[#4A3B31] leading-relaxed not-italic">
+              Warm editorial 3D showcase for Nagaland seasonal campaigns, Tribal Harvest feasts,
+              local produce, digital greetings, and verified DOMINION ventures.
             </p>
           </div>
-          <div className="font-mono inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-400/30 text-xs font-semibold text-emerald-300">
+
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] text-sm font-bold text-[#14532D] not-italic">
             <Megaphone className="w-4 h-4 shrink-0" />
-            <span>Official DOMINION Broadcasts</span>
+            <span>Official Broadcasts</span>
           </div>
         </div>
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-14">
-        {/* 3. Interactive 3D Perspective Hero Billboard */}
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-12">
+        {/* 1. 3D Perspective Editorial Hero Billboard */}
         <BillboardHero
           broadcasts={heroBroadcasts}
           activeSlide={activeSlide}
@@ -408,56 +320,72 @@ export function App() {
           onSelectSlide={setActiveSlide}
         />
 
-        {/* 4. Horizontal 3D Coverflow Scroll Deck */}
+        {/* 2. Horizontal 3D Coverflow Campaign Deck */}
         <BroadcastDeck
           broadcasts={visibleBroadcasts}
           selectedCategory={selectedCategory}
-          categories={CATEGORIES}
           onSelectCategory={setSelectedCategory}
-          getTheme={(division) => getVentureTheme(division)}
+          getTheme={resolveSkyTheme}
           reducedMotion={reducedMotion}
         />
 
-        {/* 5. 9:16 Vertical Glass Reel Strip */}
+        {/* 3. Warm Glass / Parchment 9:16 Social Shoutouts Strip */}
         <SocialShoutouts liveReels={liveSocialReels} isLiveFeedMode={liveFeedMode} />
 
-        {/* 6. Asymmetric Bento Grid */}
-        <EcosystemBento
-          ventures={ECOSYSTEM_VENTURES}
-          getTheme={getVentureTheme}
-          reducedMotion={reducedMotion}
-        />
+        {/* 4. Balanced 8-Card Tribal Harvest & EDEN Launch Hub */}
+        <EcosystemBento ventures={ECOSYSTEM_VENTURES} reducedMotion={reducedMotion} />
       </main>
 
-      {/* Footer with Share SKY & Parent Gateway Backlink */}
-      <footer className="border-t border-white/10 bg-[#050811]/90 backdrop-blur-xl mt-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-7 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300">
-          <div>
-            <strong className="font-display text-white">DOMINION SKY</strong> (sky.hornbillaistudio.in)
-            — Official Broadcast &amp; Ecosystem Growth Hub
+      {/* Public Footer */}
+      <footer className="border-t border-[#E7E0D5] bg-[#FAF6F0] mt-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col items-center gap-5 text-center">
+          <div className="text-base text-[#4A3B31] not-italic">
+            <strong className="font-display font-bold text-[#1C1917]">DOMINION SKY</strong> —
+            Public Broadcast &amp; Ecosystem Showcase for Nagaland
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={`https://wa.me/?text=${encodeURIComponent(
-                '*DOMINION SKY — Nagaland Digital Billboard* ✨\nWinter weddings, Naga feast catering, custom cakes, local BBQ produce & the Hornbill 3D Map — all in one place.\n\nExplore here: https://sky.hornbillaistudio.in'
-              )}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="min-h-[48px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-300 font-bold tracking-wide transition"
-            >
-              <MessageCircle className="w-4 h-4" />
-              <span>Share SKY on WhatsApp</span>
-            </a>
+
+          <nav
+            aria-label="DOMINION Public Links"
+            className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+          >
             <a
               href="https://hornbillaistudio.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[48px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 font-bold text-white transition"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-base font-semibold text-[#1C1917] hover:bg-[#F3ECE1] not-italic transition-colors"
             >
-              <span>Part of the DOMINION Ecosystem · Visit Parent Gateway: Hornbill AI Studio</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-cyan-400" />
+              <span>Hornbill AI Studio</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0 text-[#0F766E]" />
             </a>
-          </div>
+            <a
+              href="https://live.hornbillaistudio.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-base font-semibold text-[#1C1917] hover:bg-[#F3ECE1] not-italic transition-colors"
+            >
+              <span>Send Digital Greetings</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0 text-[#B45309]" />
+            </a>
+            <a
+              href="https://myshop.hornbillaistudio.in"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-base font-semibold text-[#1C1917] hover:bg-[#F3ECE1] not-italic transition-colors"
+            >
+              <span>MyShop</span>
+              <ArrowUpRight className="w-4 h-4 shrink-0 text-[#15803D]" />
+            </a>
+          </nav>
+
+          <a
+            href={SHARE_SKY_WHATSAPP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[48px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#15803D] hover:bg-[#166534] text-white text-base font-bold not-italic shadow-sm transition-colors"
+          >
+            <MessageCircle className="w-4 h-4 shrink-0" />
+            <span>Share SKY on WhatsApp</span>
+          </a>
         </div>
       </footer>
     </div>

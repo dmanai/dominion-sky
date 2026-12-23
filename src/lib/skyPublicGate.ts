@@ -10,6 +10,7 @@ export interface SocialShoutoutItem {
   badge?: string;
   mediaUrl?: string;
   isSponsored?: boolean;
+  accentTheme?: SkyAccentTheme;
   active: boolean;
 }
 
@@ -21,8 +22,42 @@ const VALID_PLATFORMS: ReadonlySet<SocialPlatform> = new Set([
 ]);
 
 /**
+ * Normalizes known typos from upstream live feed strictly at display time
+ * (never mutating database rows).
+ */
+export function normalizeDisplayText(input: string): string {
+  return input
+    .replace(/\bCOMMING\s+SOON\b/gi, (match) => {
+      if (match === match.toUpperCase()) return 'COMING SOON';
+      if (match === match.toLowerCase()) return 'coming soon';
+      return 'Coming Soon';
+    })
+    .trim();
+}
+
+const BLOCKED_PUBLIC_PATTERNS: ReadonlyArray<RegExp> = [
+  /thrift\s*(&|and)\s*credit/i,
+  /\bt\s*&\s*c\b.*\blending\b/i,
+  /\btc\.hornbillaistudio\.in\b/i,
+  /\bcooperative\s+portal\b/i,
+  /\bmicro[-\s]?lending\b/i,
+];
+
+/**
+ * Blocks Thrift & Credit / T&C lending entries from appearing on public SKY,
+ * whether coming from static JSON or an older live HQ feed row.
+ */
+export function isBlockedPublicEntry(...fields: Array<unknown>): boolean {
+  const combined = fields
+    .map((f) => (f === undefined || f === null ? '' : String(f)))
+    .join(' ');
+  return BLOCKED_PUBLIC_PATTERNS.some((rx) => rx.test(combined));
+}
+
+/**
  * Sanitizes static social shoutout entries:
  * - Only renders items where active === true
+ * - Blocks excluded Thrift & Credit / lending entries
  * - Enforces valid platform and https:// external URLs
  */
 export function sanitizeSocialShoutouts(rawItems: Record<string, unknown>[]): SocialShoutoutItem[] {
@@ -31,6 +66,17 @@ export function sanitizeSocialShoutouts(rawItems: Record<string, unknown>[]): So
       if (!item || item.active !== true) return false;
       const platform = String(item.platform || '').toLowerCase() as SocialPlatform;
       const url = String(item.url || '').trim();
+      if (
+        isBlockedPublicEntry(
+          item.id,
+          item.title,
+          item.subtitle,
+          item.badge,
+          url
+        )
+      ) {
+        return false;
+      }
       return (
         Boolean(item.id && item.title) &&
         VALID_PLATFORMS.has(platform) &&
@@ -40,10 +86,10 @@ export function sanitizeSocialShoutouts(rawItems: Record<string, unknown>[]): So
     .map((item) => ({
       id: String(item.id).trim(),
       platform: String(item.platform).toLowerCase() as SocialPlatform,
-      title: String(item.title).trim(),
-      subtitle: String(item.subtitle || '').trim(),
+      title: normalizeDisplayText(String(item.title)),
+      subtitle: normalizeDisplayText(String(item.subtitle || '')),
       url: String(item.url).trim(),
-      badge: item.badge ? String(item.badge).trim() : undefined,
+      badge: item.badge ? normalizeDisplayText(String(item.badge)) : undefined,
       active: true,
     }));
 }
@@ -83,18 +129,38 @@ const ALLOWED_KEYS: ReadonlyArray<keyof SkyBroadcastItem> = [
 
 /**
  * LAB-DEC-0002 Sky Safety Gate:
- * Strips every field not explicitly on the public allowlist and enforces
- * founderApproved === true + non-empty decisionId before rendering on Sky.
+ * Strips every field not explicitly on the public allowlist, blocks excluded
+ * Thrift & Credit / lending entries, and enforces founderApproved === true +
+ * non-empty decisionId before rendering on Sky.
  */
 export function sanitizeBroadcasts(rawItems: Record<string, unknown>[]): SkyBroadcastItem[] {
   return rawItems
-    .filter(
-      (item) =>
-        Boolean(item && item.id && item.title) &&
-        item.founderApproved === true &&
-        typeof item.decisionId === 'string' &&
-        item.decisionId.trim().length > 0
-    )
+    .filter((item) => {
+      if (
+        !item ||
+        !item.id ||
+        !item.title ||
+        item.founderApproved !== true ||
+        typeof item.decisionId !== 'string' ||
+        item.decisionId.trim().length === 0
+      ) {
+        return false;
+      }
+      if (
+        isBlockedPublicEntry(
+          item.id,
+          item.title,
+          item.summary,
+          item.heroHeadline,
+          item.heroHighlight,
+          item.division,
+          item.ctaUrl
+        )
+      ) {
+        return false;
+      }
+      return true;
+    })
     .map((item) => {
       const clean: Record<string, unknown> = {};
       for (const key of ALLOWED_KEYS) {
@@ -104,14 +170,16 @@ export function sanitizeBroadcasts(rawItems: Record<string, unknown>[]): SkyBroa
       }
       return {
         id: String(clean.id || ''),
-        title: String(clean.title || ''),
-        summary: String(clean.summary || ''),
-        heroHeadline: clean.heroHeadline ? String(clean.heroHeadline) : undefined,
-        heroHighlight: clean.heroHighlight ? String(clean.heroHighlight) : undefined,
-        division: String(clean.division || 'SKY'),
+        title: normalizeDisplayText(String(clean.title || '')),
+        summary: normalizeDisplayText(String(clean.summary || '')),
+        heroHeadline: clean.heroHeadline ? normalizeDisplayText(String(clean.heroHeadline)) : undefined,
+        heroHighlight: clean.heroHighlight
+          ? normalizeDisplayText(String(clean.heroHighlight))
+          : undefined,
+        division: normalizeDisplayText(String(clean.division || 'SKY')),
         category: (clean.category as SkyBroadcastItem['category']) || 'Broadcast',
-        publishedAt: String(clean.publishedAt || ''),
-        ctaLabel: String(clean.ctaLabel || 'Learn More'),
+        publishedAt: normalizeDisplayText(String(clean.publishedAt || '')),
+        ctaLabel: normalizeDisplayText(String(clean.ctaLabel || 'Learn More')),
         ctaUrl: String(clean.ctaUrl || 'https://hornbillaistudio.in'),
         founderApproved: true,
         decisionId: String(clean.decisionId || ''),
@@ -149,6 +217,20 @@ export function normalizeLiveFeedItems(rawItems: Record<string, unknown>[]): Sky
     const destUrl = String(raw.destination_url || '').trim();
     if (!destUrl.startsWith('https://')) continue;
 
+    if (
+      isBlockedPublicEntry(
+        raw.id,
+        raw.title,
+        raw.subtitle,
+        raw.venture_tag,
+        raw.category,
+        raw.cta_label,
+        destUrl
+      )
+    ) {
+      continue;
+    }
+
     const slot = String(raw.slot || 'campaign_card');
     const adType = String(raw.ad_type || 'dominion_venture');
     const isSponsored = adType === 'paid_ad';
@@ -166,16 +248,22 @@ export function normalizeLiveFeedItems(rawItems: Record<string, unknown>[]): Sky
         })
       : 'Live';
 
+    const cleanTitle = normalizeDisplayText(String(raw.title));
+    const cleanSubtitle = normalizeDisplayText(String(raw.subtitle || ''));
+    const cleanDivision = normalizeDisplayText(String(raw.venture_tag || 'DOMINION'));
+    const cleanCtaLabel = normalizeDisplayText(String(raw.cta_label || 'Learn More'));
+
     if (slot === 'social_reel') {
       socialReels.push({
         id: String(raw.id),
         platform: inferSocialPlatform(destUrl),
-        title: String(raw.title).trim(),
-        subtitle: String(raw.subtitle || '').trim(),
+        title: cleanTitle,
+        subtitle: cleanSubtitle,
         url: destUrl,
-        badge: isSponsored ? 'Sponsored' : String(raw.venture_tag || 'DOMINION').trim(),
+        badge: isSponsored ? 'Sponsored' : cleanDivision,
         mediaUrl,
         isSponsored,
+        accentTheme,
         active: true,
       });
       continue;
@@ -183,16 +271,16 @@ export function normalizeLiveFeedItems(rawItems: Record<string, unknown>[]): Sky
 
     const mapped: SkyBroadcastItem = {
       id: String(raw.id),
-      title: String(raw.title).trim(),
-      summary: String(raw.subtitle || '').trim(),
-      heroHeadline: String(raw.title).trim(),
-      heroHighlight: String(raw.subtitle || '').trim(),
-      division: String(raw.venture_tag || 'DOMINION').trim(),
+      title: cleanTitle,
+      summary: cleanSubtitle,
+      heroHeadline: cleanTitle,
+      heroHighlight: cleanSubtitle,
+      division: cleanDivision,
       category: (['Broadcast', 'Campaign', 'Ecosystem'].includes(String(raw.category))
         ? String(raw.category)
         : 'Campaign') as SkyBroadcastItem['category'],
       publishedAt: publishedLabel,
-      ctaLabel: String(raw.cta_label || 'Learn More').trim(),
+      ctaLabel: cleanCtaLabel,
       ctaUrl: destUrl,
       mediaUrl,
       isSponsored,
