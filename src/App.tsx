@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Compass, Megaphone, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Compass, Mail, Megaphone, MessageCircle } from 'lucide-react';
 import rawBroadcasts from './data/broadcasts.json';
 import {
   HERO_DEFAULT_INTERVAL_MS,
@@ -428,6 +428,13 @@ export function App() {
             >
               <span>MyShop</span>
               <ArrowUpRight className="w-4 h-4 shrink-0 text-[#15803D]" />
+            </a>
+            <a
+              href="mailto:hornbillaistudio@gmail.com?subject=DOMINION%20SKY%20Enquiry"
+              className="min-h-[48px] max-w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl border border-[#D8CBB8] bg-[#FAF7F2] hover:bg-[#F3ECE1] text-base font-semibold text-[#1C1917] break-words not-italic transition-colors"
+            >
+              <Mail className="w-4 h-4 shrink-0 text-[#0F766E]" />
+              <span className="break-all sm:break-normal">Email Us: hornbillaistudio@gmail.com</span>
             </a>
           </nav>
 
